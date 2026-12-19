@@ -15,6 +15,7 @@ export default function Dashboard() {
       <a href="/docs">Read the docs →</a>
       <div className="mt-[13px] rounded-full">🚀 Most Popular</div>
       <p>Great job!!</p>
+      <p>Owner: [Customer name]</p>
       <Rocket /><Brain />
     </div>
   );

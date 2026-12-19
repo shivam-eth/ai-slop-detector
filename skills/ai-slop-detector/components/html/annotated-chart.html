@@ -1,0 +1,132 @@
+<!--
+name: annotated-chart
+title: Annotated line chart
+group: data
+aliases: comparison chart, revenue chart, line chart, trend chart, time series, chart with annotation
+use-for: One measure over time where the story is a change: the main chart of a panel, labelled at its end and marked where something happened.
+content-needed: The real series (at least three points), the unit, the period, and the event that explains the change, with its date. The takeaway goes in the panel title.
+never-use-for: Two points (show the two numbers and the change), more than four series, or a sparkline inside every KPI tile.
+states: default, hover or focus crosshair with value, loading (skeleton block of the same height), no data, single point (shown as a number, not a line)
+a11y: The chart is a focusable group labelled with its takeaway and range; arrow keys, Home and End move a point through the values and announce each one. A "Show data" table holds every value. Text is drawn at its real size at any width.
+replaces: #115, #116, #140
+react: react/AnnotatedChart.tsx
+-->
+<style>
+  .c-chart { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-4); max-width: 720px; padding: var(--s-5); border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); }
+  .c-chart__title { margin: 0; font-size: var(--type-base); font-weight: var(--weight); }
+  .c-chart__sub { margin: 0; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-chart svg { display: block; width: 100%; height: 240px; overflow: visible; outline: none; }
+  .c-chart__data summary { font-size: var(--type-sm); color: var(--foreground-secondary); cursor: pointer; }
+  .c-chart__data summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--corner-sm); }
+  .c-chart__data table { margin-top: var(--s-2); border-collapse: collapse; font-size: var(--type-sm); font-variant-numeric: tabular-nums; }
+  .c-chart__data th, .c-chart__data td { padding: var(--s-1) var(--s-4) var(--s-1) 0; text-align: left; border-bottom: 1px solid var(--border); font-weight: var(--weight); }
+  .c-chart__data td { text-align: right; }
+  .c-chart svg:focus-visible { box-shadow: 0 0 0 2px var(--ring); border-radius: var(--corner-sm); }
+  .c-chart .grid line { stroke: var(--border); }
+  .c-chart .tick { fill: var(--muted-foreground); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .c-chart .line { fill: none; stroke: var(--foreground); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .c-chart .end { fill: var(--foreground); }
+  .c-chart .end-label { fill: var(--foreground); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .c-chart .note line { stroke: var(--muted-foreground); stroke-dasharray: 4 4; }
+  .c-chart .note text { fill: var(--foreground-secondary); font-size: 14px; }
+  .c-chart .cross { pointer-events: none; opacity: 0; transition: opacity var(--dur-1) var(--ease-ui); }
+  .c-chart .cross[data-on] { opacity: 1; }
+  .c-chart .cross line { stroke: var(--muted-foreground); }
+  .c-chart .cross circle { fill: var(--card); stroke: var(--foreground); stroke-width: 2; }
+  .c-chart__read { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); font-variant-numeric: tabular-nums; }
+</style>
+
+<figure class="c-chart" style="margin: 0"
+  data-unit="€"
+  data-points='[["Jul",31200],["Aug",30400],["Sep",33100],["Oct",34800],["Nov",42890],["Dec",48210]]'
+  data-note='{"at":"Nov","text":"Card payments added"}'>
+  <div>
+    <p class="c-chart__title">Collections rose 39% after card payments went live</p>
+    <p class="c-chart__sub">Paid invoices per month, July to December 2026</p>
+  </div>
+  <svg role="group" tabindex="0" height="240"></svg>
+  <p class="c-chart__read" aria-live="polite"></p>
+  <details class="c-chart__data"><summary>Show data</summary><table></table></details>
+</figure>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-chart:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const pts = JSON.parse(root.dataset.points);
+    const note = root.dataset.note ? JSON.parse(root.dataset.note) : null;
+    const unit = root.dataset.unit || "";
+    const svg = root.querySelector("svg");
+    const read = root.querySelector(".c-chart__read");
+    const title = root.querySelector(".c-chart__title").textContent;
+    const fmt = (v) => `${unit}${v.toLocaleString("en-GB")}`;
+    const first = pts[0], last = pts[pts.length - 1];
+    svg.setAttribute("aria-label", `${title}. From ${fmt(first[1])} in ${first[0]} to ${fmt(last[1])} in ${last[0]}. Use the arrow keys, Home and End to read each value.`);
+    root.querySelector(".c-chart__data table").innerHTML = `<tr><th>Month</th><th>Value</th></tr>` + pts.map((p) => `<tr><th>${p[0]}</th><td>${fmt(p[1])}</td></tr>`).join("");
+    const vals = pts.map((p) => p[1]);
+    const step = 10 ** Math.floor(Math.log10(Math.max(...vals, 1))) / 2;
+    const lo = Math.floor((Math.min(...vals) * 0.9) / step) * step;
+    const hi = Math.max(Math.ceil(Math.max(...vals) / step) * step, lo + step);
+    const every = (hi - lo) / step > 5 ? step * 2 : step;
+    const ns = "http://www.w3.org/2000/svg";
+    let cur = pts.length - 1, on = false, x, y, cross, cl, cc;
+    const H = 240, T = 16, B = 32;
+    // Drawn at the real width, so text stays 14px on any screen.
+    const draw = () => {
+      const W = Math.max(200, svg.clientWidth);
+      const narrow = W < 480, L = 48, R = narrow ? 64 : 72;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      svg.replaceChildren();
+      x = (i) => L + (i * (W - L - R)) / (pts.length - 1);
+      y = (v) => T + ((hi - v) * (H - T - B)) / (hi - lo);
+      const el = (tag, attrs, parent = svg) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.append(e); return e; };
+      const grid = el("g", { class: "grid", "aria-hidden": "true" });
+      for (let v = Math.ceil(lo / every) * every; v <= hi; v += every) {
+        el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid);
+        el("text", { x: L - 8, y: y(v) + 5, "text-anchor": "end", class: "tick" }, grid).textContent = `${unit}${Math.round(v / 1000)}k`;
+      }
+      pts.forEach((p, i) => { if (!narrow || i % 2 === (pts.length - 1) % 2) el("text", { x: x(i), y: H - 8, "text-anchor": "middle", class: "tick", "aria-hidden": "true" }).textContent = p[0]; });
+      if (note && narrow) read.dataset.note = `${note.at}: ${note.text}.`;
+      if (note && !narrow) {
+        const i = pts.findIndex((p) => p[0] === note.at);
+        const g = el("g", { class: "note" });
+        el("line", { x1: x(i), x2: x(i), y1: T, y2: H - B }, g);
+        el("text", { x: x(i) - 8, y: T + 14, "text-anchor": "end" }, g).textContent = note.text;
+      }
+      el("path", { class: "line", d: pts.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p[1])}`).join(""), "aria-hidden": "true" });
+      el("circle", { class: "end", cx: x(pts.length - 1), cy: y(last[1]), r: 4, "aria-hidden": "true" });
+      el("text", { class: "end-label", x: x(pts.length - 1) + 10, y: y(last[1]) + 5, "aria-hidden": "true" }).textContent = fmt(last[1]);
+      cross = el("g", { class: "cross", "aria-hidden": "true" });
+      cl = el("line", { y1: T, y2: H - B }, cross);
+      cc = el("circle", { r: 5 }, cross);
+      if (on) show(cur);
+    };
+    const show = (i) => {
+      cur = i; on = true;
+      cl.setAttribute("x1", x(i)); cl.setAttribute("x2", x(i));
+      cc.setAttribute("cx", x(i)); cc.setAttribute("cy", y(pts[i][1]));
+      cross.setAttribute("data-on", "");
+      const prev = i ? ` (${pts[i][1] >= pts[i - 1][1] ? "+" : ""}${(((pts[i][1] - pts[i - 1][1]) / pts[i - 1][1]) * 100).toFixed(1)}% on ${pts[i - 1][0]})` : "";
+      read.textContent = `${pts[i][0]}: ${fmt(pts[i][1])}${prev}`;
+    };
+    const hide = () => { on = false; cross.removeAttribute("data-on"); read.textContent = read.dataset.note || ""; };
+    svg.addEventListener("pointermove", (e) => {
+      const r = svg.getBoundingClientRect();
+      const W = r.width, L = 48, R = W < 480 ? 64 : 72;
+      show(Math.max(0, Math.min(pts.length - 1, Math.round(((e.clientX - r.left - L) / (W - L - R)) * (pts.length - 1)))));
+    });
+    svg.addEventListener("pointerleave", hide);
+    svg.addEventListener("focus", () => show(cur));
+    svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", (e) => {
+      const k = { ArrowRight: cur + 1, ArrowLeft: cur - 1, Home: 0, End: pts.length - 1 }[e.key];
+      if (k === undefined) return;
+      e.preventDefault();
+      show(Math.max(0, Math.min(pts.length - 1, k)));
+    });
+    new ResizeObserver(() => { delete read.dataset.note; draw(); if (!on) read.textContent = read.dataset.note || ""; }).observe(svg);
+    draw();
+    read.textContent = read.dataset.note || "";
+  });
+})();
+</script>

@@ -1,0 +1,115 @@
+<!--
+name: composer
+title: Chat composer
+group: ai
+aliases: chat box, prompt box, chat input, message input, ask bar
+use-for: The input of a chat or agent: grows with the text, takes attachments, sends on Enter, and turns into Stop while a reply streams.
+content-needed: What the assistant can do here (one short placeholder line), the attachment types and size limit, and the message length limit.
+never-use-for: A search field (use search), or a hero decoration on a landing page that does nothing.
+states: empty (send disabled), typing, attachment added, attachment too large, near the length limit, sending, streaming (Stop), error (message kept, Retry)
+a11y: A labelled textarea. Enter sends and Shift+Enter adds a line, both stated in the hint. The send and stop button has a changing accessible name. Attachments are removable by keyboard.
+replaces: #27, #141, #142
+react: react/Composer.tsx
+-->
+<style>
+  .c-comp { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-2); max-width: 640px; }
+  .c-comp__box { display: grid; gap: var(--s-2); padding: var(--s-3); border: 1px solid var(--input); border-radius: var(--corner-lg); background: var(--card); transition: border-color var(--dur-1) var(--ease-ui); }
+  .c-comp__box:focus-within { border-color: var(--foreground-secondary); outline: 2px solid var(--ring); outline-offset: 1px; }
+  .c-comp__text { min-height: var(--line-base); max-height: 200px; resize: none; border: 0; padding: 0; background: none; color: var(--foreground); font: inherit; outline: none; }
+  .c-comp__text::placeholder { color: var(--muted-foreground); }
+  .c-comp__files { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .c-comp__files:empty { display: none; }
+  .c-comp__file { display: inline-flex; align-items: center; gap: var(--s-2); height: 28px; padding: 0 var(--s-1) 0 var(--s-2); border-radius: var(--corner-sm); background: var(--muted); font-size: var(--type-sm); }
+  .c-comp__file span { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .c-comp__file button { width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--corner-sm); background: none; color: var(--muted-foreground); cursor: pointer; font: inherit; }
+  .c-comp__bar { display: flex; align-items: center; gap: var(--s-2); }
+  .c-comp__icon { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--corner); background: none; color: var(--foreground-secondary); cursor: pointer; }
+  .c-comp__icon:hover { background: var(--muted); color: var(--foreground); }
+  .c-comp__limit { margin-left: auto; font-size: var(--type-sm); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .c-comp__limit[data-over] { color: var(--destructive); }
+  .c-comp__send { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--corner); background: var(--primary); color: var(--primary-foreground); cursor: pointer; transition: opacity var(--dur-1) var(--ease-ui), transform var(--dur-1) var(--ease-ui); }
+  .c-comp__send:active { transform: scale(0.96); }
+  .c-comp__send:disabled { opacity: 0.4; cursor: not-allowed; }
+  .c-comp__send [data-i] { display: none; }
+  .c-comp__send[data-mode="send"] [data-i="send"], .c-comp__send[data-mode="stop"] [data-i="stop"] { display: block; }
+  .c-comp__icon:focus-visible, .c-comp__send:focus-visible, .c-comp__file button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-comp__status { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-comp__hint { margin: 0; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+</style>
+
+<form class="c-comp" data-limit="4000" data-max-mb="20">
+  <div class="c-comp__box">
+    <div class="c-comp__files" aria-label="Attachments"></div>
+    <label for="c-comp-t" style="position:absolute;width:1px;height:1px;overflow:hidden">Message</label>
+    <textarea class="c-comp__text" id="c-comp-t" rows="1" aria-describedby="c-comp-hint" placeholder="Ask about an invoice, a customer or a payment"></textarea>
+    <div class="c-comp__bar">
+      <button class="c-comp__icon" type="button" aria-label="Attach a file (PDF, CSV or image, up to 20 MB)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>
+      </button>
+      <input type="file" hidden accept=".pdf,.csv,image/*" multiple>
+      <span class="c-comp__limit"></span>
+      <button class="c-comp__send" type="submit" data-mode="send" aria-label="Send" disabled>
+        <svg data-i="send" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        <svg data-i="stop" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+  <p class="c-comp__hint" id="c-comp-hint">Enter to send, Shift+Enter for a new line.</p>
+  <p class="c-comp__status" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-comp:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const text = root.querySelector("textarea");
+    const send = root.querySelector(".c-comp__send");
+    const limitEl = root.querySelector(".c-comp__limit");
+    const files = root.querySelector(".c-comp__files");
+    const picker = root.querySelector("input[type=file]");
+    const hint = root.querySelector(".c-comp__status");
+    const size = (b) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
+    let band = 0;
+    const limit = Number(root.dataset.limit), maxMb = Number(root.dataset.maxMb);
+    let streaming = null;
+    const sync = () => {
+      text.style.height = "auto";
+      text.style.height = `${text.scrollHeight}px`;
+      const n = text.value.length;
+      limitEl.textContent = n > limit * 0.9 ? `${n.toLocaleString("en-GB")} / ${limit.toLocaleString("en-GB")}` : "";
+      limitEl.toggleAttribute("data-over", n > limit);
+      // Announce crossing the limits once, not every keystroke.
+      const nb = n > limit ? 2 : n > limit * 0.9 ? 1 : 0;
+      if (nb !== band) { band = nb; hint.textContent = nb === 2 ? `Over the ${limit.toLocaleString("en-GB")} character limit.` : nb === 1 ? "Close to the character limit." : ""; }
+      if (!streaming) send.disabled = (!text.value.trim() && !files.children.length) || n > limit;
+    };
+    const setMode = (m) => { send.dataset.mode = m; send.setAttribute("aria-label", m === "stop" ? "Stop the reply" : "Send"); };
+    text.addEventListener("input", sync);
+    text.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!streaming && !send.disabled) root.requestSubmit(); } });
+    root.querySelector(".c-comp__icon").addEventListener("click", () => picker.click());
+    picker.addEventListener("change", () => {
+      [...picker.files].forEach((f) => {
+        if (f.size > maxMb * 1024 * 1024) { hint.textContent = `${f.name} is over ${maxMb} MB, so it wasn't attached.`; return; }
+        const chip = document.createElement("span");
+        chip.className = "c-comp__file";
+        chip.innerHTML = `<b style="font-weight:inherit"></b><span>${size(f.size)}</span><button type="button">×</button>`;
+        chip.querySelector("b").textContent = f.name;
+        chip.querySelector("button").setAttribute("aria-label", `Remove ${f.name}`);
+        chip.querySelector("button").addEventListener("click", () => { chip.remove(); sync(); text.focus(); });
+        files.append(chip);
+      });
+      picker.value = "";
+      sync();
+    });
+    root.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (streaming) { clearTimeout(streaming); streaming = null; setMode("send"); hint.textContent = "Stopped. The partial reply is kept."; sync(); text.focus(); return; }
+      // Replace with the real send. The demo pretends a reply streams for 3 seconds.
+      text.value = ""; files.innerHTML = ""; sync();
+      setMode("stop"); send.disabled = false; hint.textContent = "Replying…"; text.focus();
+      streaming = setTimeout(() => { const had = document.activeElement === send; streaming = null; setMode("send"); hint.textContent = "Reply finished."; sync(); if (had) text.focus(); }, 3000);
+    });
+    sync();
+  });
+})();
+</script>

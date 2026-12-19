@@ -1,0 +1,57 @@
+<!--
+name: field
+title: Field with inline validation
+group: inputs
+aliases: text input, form field, validated input, email field
+use-for: Any form input. Validates when the person leaves the field, then re-checks as they fix it, so nobody is scolded mid-typing.
+content-needed: The label, the hint that prevents the error (format, limit), and the real validation rules and messages from the backend.
+never-use-for: Search boxes (no validation) or a placeholder standing in for the label.
+states: empty, filled, focused, invalid with message, disabled, read-only
+a11y: A visible label tied to the input. Hint and error are linked with aria-describedby; aria-invalid is set only after the first check.
+replaces: #39, #130
+react: react/Field.tsx
+-->
+<style>
+  .c-field { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); max-width: 360px; }
+  .c-field__label { font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground); }
+  .c-field__input { min-width: 0; width: 100%; height: var(--control); padding: 0 var(--s-3); border: 1px solid var(--input); border-radius: var(--corner); background: var(--card); color: var(--foreground); font: inherit; transition: border-color var(--dur-1) var(--ease-ui); }
+  .c-field__input::placeholder { color: var(--muted-foreground); }
+  .c-field__input:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .c-field__input[aria-invalid="true"] { border-color: var(--destructive); }
+  .c-field__input:disabled { background: var(--muted); color: var(--muted-foreground); cursor: not-allowed; }
+  .c-field__note { margin: 0; min-height: var(--line-sm); display: flex; gap: var(--s-1); align-items: flex-start; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-field__note[data-error] { color: var(--destructive); }
+  .c-field__note svg { flex: none; margin-top: var(--s-1); display: none; }
+  .c-field__note[data-error] svg { display: block; }
+</style>
+
+<div class="c-field">
+  <label class="c-field__label" for="c-field-email">Work email</label>
+  <input class="c-field__input" id="c-field-email" type="email" autocomplete="email" inputmode="email" aria-describedby="c-field-email-note" data-required data-message="Enter an email like name@company.com.">
+  <p class="c-field__note" id="c-field-email-note">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>
+    <span>We send the receipt here.</span>
+  </p>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-field:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const input = root.querySelector("input, textarea, select");
+    const note = root.querySelector(".c-field__note");
+    const text = note.querySelector("span");
+    const hint = text.textContent;
+    let checked = false;
+    const check = () => {
+      const empty = input.hasAttribute("data-required") && !input.value.trim();
+      const bad = empty || !input.checkValidity();
+      input.setAttribute("aria-invalid", String(bad));
+      if (bad) { note.setAttribute("data-error", ""); text.textContent = empty ? "Enter your work email." : input.dataset.message; }
+      else { note.removeAttribute("data-error"); text.textContent = hint; }
+    };
+    input.addEventListener("blur", () => { checked = true; check(); });
+    input.addEventListener("input", () => { if (checked) check(); });
+  });
+})();
+</script>

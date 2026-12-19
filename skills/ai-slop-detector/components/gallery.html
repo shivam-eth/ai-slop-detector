@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component library, ai-slop-detector</title>
+<style>
+/*
+  Tokens for the component library.
+  Colors use shadcn/ui names (background, card, muted, border, input, foreground,
+  muted-foreground, primary, ring, destructive), so a shadcn project already has
+  most of them. It lacks three: foreground-secondary, success and warning. Add
+  those, plus the type, spacing, corner and motion values below, or load this
+  whole file as the fallback. Non-color names avoid Tailwind v4's own theme
+  variables (--text-*, --radius-*, --font-*, --ease-*), so loading this file
+  never changes a project's Tailwind scale.
+  Values follow the house rules in references/tokens.md: one typeface, three
+  sizes (14, 16, 20), medium by default, semibold at most, spacing from the scale.
+  The primary color is neutral on purpose: take the real accent from the brand
+  or the direction, never from this file.
+*/
+:root {
+  --background: #fafafa;
+  --card: #ffffff;
+  --muted: #f4f4f5;
+  --border: #e5e5e5;
+  --input: #d4d4d4;
+  --foreground: #171717;
+  --foreground-secondary: #525252;
+  --muted-foreground: #666666;
+  --primary: #171717;
+  --primary-foreground: #fafafa;
+  --ring: #171717;
+  --success: #15803d;
+  --warning: #b45309;
+  --destructive: #dc2626;
+
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --type-sm: 14px;
+  --type-base: 16px;
+  --type-lg: 20px;
+  --line-sm: 20px;
+  --line-base: 24px;
+  --line-lg: 28px;
+  --weight: 500;
+  --weight-strong: 600;
+  /* Expressive pages only: the direction sets the display size for the hero or Moment. */
+  --display: 56px;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-20: 80px;
+  --s-24: 96px;
+
+  --corner-sm: 6px;
+  --corner: 8px;
+  --corner-lg: 12px;
+  --control: 36px;
+
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-1: 150ms;
+  --dur-2: 200ms;
+  --dur-3: 300ms;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #141415;
+  --card: #1c1c1f;
+  --muted: #232325;
+  --border: #2a2a2d;
+  --input: #3a3a3e;
+  --foreground: #ededed;
+  --foreground-secondary: #a1a1a6;
+  --muted-foreground: #8e8e94;
+  --primary: #ededed;
+  --primary-foreground: #141415;
+  --ring: #ededed;
+  --success: #4cc38a;
+  --warning: #f0b13a;
+  --destructive: #ec5d5e;
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+  }
+}
+
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: var(--s-20); }
+  body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); }
+  .g-top { position: sticky; top: 0; z-index: 40; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-8); padding: var(--s-3) var(--s-6); border-bottom: 1px solid var(--border); background: var(--background); }
+  .g-top b { font-weight: var(--weight); }
+  .g-top ul { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin: 0; padding: 0; list-style: none; font-size: var(--type-sm); }
+  .g-top a { color: var(--foreground-secondary); text-decoration: none; }
+  .g-top a:hover { color: var(--foreground); }
+  @media (max-width: 640px) { .g-top { position: static; } }
+  .g-theme { margin-left: auto; height: 32px; padding: 0 var(--s-3); border: 1px solid var(--input); border-radius: var(--corner); background: var(--card); color: var(--foreground); font: inherit; font-size: var(--type-sm); cursor: pointer; }
+  .g-main { max-width: 1120px; margin: 0 auto; padding: var(--s-10) var(--s-6) var(--s-24); }
+  .g-intro { margin: 0 0 var(--s-12); max-width: 65ch; color: var(--foreground-secondary); }
+  .g-intro code, .g-h3 code { font-family: var(--font-code); font-size: var(--type-sm); color: var(--muted-foreground); }
+  .g-group { display: grid; gap: var(--s-12); margin-bottom: var(--s-16); }
+  .g-h2 { margin: 0; font-size: var(--type-lg); line-height: var(--line-lg); font-weight: var(--weight); }
+  .g-item { display: grid; gap: var(--s-5); min-width: 0; scroll-margin-top: var(--s-20); }
+  .g-item > * { min-width: 0; }
+  .g-head { display: grid; gap: var(--s-1); max-width: 72ch; }
+  .g-h3 { margin: 0; font-size: var(--type-base); font-weight: var(--weight); }
+  .g-use, .g-never { margin: 0; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .g-never span { color: var(--muted-foreground); }
+  .g-stage { position: relative; padding: var(--s-6); border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--background); }
+</style>
+</head>
+<body>
+<header class="g-top"><b>Component library</b><ul><li><a href="#g-inputs">Inputs and feedback</a></li><li><a href="#g-data">Data</a></li><li><a href="#g-ai">AI interfaces</a></li><li><a href="#g-page">Page sections</a></li></ul><button class="g-theme" type="button" aria-pressed="false">Dark theme</button></header>
+<main class="g-main">
+<p class="g-intro">26 components from the ai-slop-detector skill, built to its house rules: one typeface in three sizes, medium weight, spacing from the scale, every state designed. Ask your agent for one by name, for example <code>use the bulk-action-bar</code>, and it adapts the component to your project's tokens and stack. The sample data is shared across components so the numbers agree; replace it with real data.</p>
+<section class="g-group" id="g-inputs"><h2 class="g-h2">Inputs and feedback</h2>
+<article class="g-item" id="bulk-action-bar">
+  <header class="g-head">
+    <h3 class="g-h3">Bulk action bar <code>bulk-action-bar</code></h3>
+    <p class="g-use">Lists and tables where people act on many rows at once: assign, export, archive, change status.</p>
+    <p class="g-never"><span>Never for:</span> Lists where one row at a time is the only real use, or more than four actions (group the rest in a menu).</p>
+    <p class="g-never"><span>States:</span> nothing selected (bar hidden), some selected, all selected (header box checked), partial (header box indeterminate), action running</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-bulk { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); position: relative; max-width: 560px; border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); overflow: hidden; }
+  .c-bulk__head, .c-bulk__row { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: var(--s-3); padding: 0 var(--s-4); min-height: 44px; border-top: 1px solid var(--border); }
+  .c-bulk__head { border-top: 0; font-size: var(--type-sm); color: var(--muted-foreground); }
+  .c-bulk__row:hover { background: var(--muted); }
+  .c-bulk__row[data-selected] { background: var(--muted); }
+  .c-bulk input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
+  .c-bulk__num { font-size: var(--type-sm); color: var(--foreground-secondary); font-variant-numeric: tabular-nums; }
+  .c-bulk__bar { position: absolute; left: var(--s-2); right: var(--s-2); bottom: var(--s-2); display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border-radius: var(--corner); background: var(--foreground); color: var(--background); font-size: var(--type-sm); box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); transition: opacity var(--dur-2) var(--ease-ui), transform var(--dur-2) var(--ease-ui); }
+  .c-bulk__bar[hidden] { display: flex; opacity: 0; transform: translateY(var(--s-4)); pointer-events: none; visibility: hidden; }
+  .c-bulk__count { margin-right: auto; font-variant-numeric: tabular-nums; }
+  .c-bulk__bar button { height: 28px; padding: 0 var(--s-3); border: 0; border-radius: var(--corner-sm); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  .c-bulk__bar button:hover { background: rgb(127 127 127 / 0.24); }
+  .c-bulk__bar button:focus-visible { outline: 2px solid var(--background); outline-offset: 1px; }
+  .c-bulk__spacer { display: flex; align-items: center; height: 56px; margin: 0; padding: 0 var(--s-4); border-top: 1px solid var(--border); font-size: var(--type-sm); color: var(--muted-foreground); }
+  .c-bulk__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+
+<div class="c-bulk">
+  <div class="c-bulk__head"><input type="checkbox" aria-label="Select all invoices" data-all><span>Customer</span><span>Amount</span></div>
+  <label class="c-bulk__row"><input type="checkbox"><span>Harbourline Ferries</span><span class="c-bulk__num">€1,240.00</span></label>
+  <label class="c-bulk__row"><input type="checkbox"><span>Tidewater Kilns</span><span class="c-bulk__num">€386.50</span></label>
+  <label class="c-bulk__row"><input type="checkbox"><span>North Ward Rota</span><span class="c-bulk__num">€12,915.00</span></label>
+  <label class="c-bulk__row"><input type="checkbox"><span>Saltmarsh Bakery</span><span class="c-bulk__num">€74.20</span></label>
+  <p class="c-bulk__spacer">Select invoices to send reminders or export them.</p>
+  <p class="c-bulk__sr" role="status" aria-live="polite"></p>
+  <div class="c-bulk__bar" role="toolbar" aria-label="Bulk actions" hidden>
+    <span class="c-bulk__count"></span>
+    <button type="button">Send reminder</button>
+    <button type="button">Export CSV</button>
+    <button type="button" data-clear>Clear</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-bulk:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const all = root.querySelector("[data-all]");
+    const boxes = [...root.querySelectorAll(".c-bulk__row input")];
+    const bar = root.querySelector(".c-bulk__bar");
+    const count = root.querySelector(".c-bulk__count");
+    const sync = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      boxes.forEach((b) => b.closest(".c-bulk__row").toggleAttribute("data-selected", b.checked));
+      all.checked = n === boxes.length;
+      all.indeterminate = n > 0 && n < boxes.length;
+      bar.hidden = n === 0;
+      count.textContent = n ? `${n} of ${boxes.length} selected` : "";
+      sr.textContent = n ? `${n} of ${boxes.length} selected. Bulk actions available.` : "Selection cleared.";
+    };
+    const sr = root.querySelector(".c-bulk__sr");
+    const tools = [...bar.querySelectorAll("button")];
+    tools.forEach((t, i) => {
+      t.tabIndex = i ? -1 : 0;
+      t.addEventListener("keydown", (e) => {
+        const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tools.length - 1 }[e.key];
+        if (k === undefined) return;
+        e.preventDefault();
+        const to = tools[(k + tools.length) % tools.length];
+        tools.forEach((o) => (o.tabIndex = o === to ? 0 : -1));
+        to.focus();
+      });
+    });
+    tools.filter((t) => !t.hasAttribute("data-clear")).forEach((t) => t.addEventListener("click", () => {
+      const n = boxes.filter((b) => b.checked).length;
+      sr.textContent = `${t.textContent}: ${n} invoice${n > 1 ? "s" : ""}. (Demo: nothing is sent.)`;
+    }));
+    boxes.forEach((b) => b.addEventListener("change", sync));
+    all.addEventListener("change", () => { boxes.forEach((b) => (b.checked = all.checked)); sync(); });
+    root.querySelector("[data-clear]").addEventListener("click", () => { boxes.forEach((b) => (b.checked = false)); sync(); all.focus(); });
+    root.addEventListener("keydown", (e) => { if (e.key === "Escape" && !bar.hidden) { boxes.forEach((b) => (b.checked = false)); sync(); all.focus(); } });
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="copy-field">
+  <header class="g-head">
+    <h3 class="g-h3">Copy field <code>copy-field</code></h3>
+    <p class="g-use">A value people paste elsewhere: an install command, an API key, an invite link, a wallet address.</p>
+    <p class="g-never"><span>Never for:</span> Long code blocks (use the project's code block with its own copy action) or values nobody pastes.</p>
+    <p class="g-never"><span>States:</span> idle, copied (1.5s), failed (clipboard blocked: the value is selected for manual copy)</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-copy { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); max-width: 520px; }
+  .c-copy__label { font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-copy__row { display: flex; align-items: center; gap: var(--s-2); height: var(--control); padding: 0 var(--s-1) 0 var(--s-3); border: 1px solid var(--input); border-radius: var(--corner); background: var(--card); }
+  .c-copy__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-code); font-size: var(--type-sm); }
+  .c-copy__btn { display: inline-flex; align-items: center; gap: var(--s-1); height: 28px; padding: 0 var(--s-2); border: 0; border-radius: var(--corner-sm); background: var(--muted); color: var(--foreground); font: inherit; font-size: var(--type-sm); cursor: pointer; transition: transform var(--dur-1) var(--ease-ui); }
+  .c-copy__btn:active { transform: scale(0.97); }
+  .c-copy__btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-copy__btn [data-l] { display: none; align-items: center; gap: var(--s-1); }
+  .c-copy__btn[data-state="idle"] [data-l="idle"], .c-copy__btn[data-state="copied"] [data-l="copied"], .c-copy__btn[data-state="failed"] [data-l="idle"] { display: inline-flex; }
+  .c-copy__hint { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+</style>
+
+<div class="c-copy">
+  <span class="c-copy__label" id="c-copy-l1">Install</span>
+  <div class="c-copy__row">
+    <code class="c-copy__value" aria-labelledby="c-copy-l1">npx skills add DefiTanjiro/ai-slop-detector</code>
+    <button class="c-copy__btn" type="button" data-state="idle">
+      <span data-l="idle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copy</span>
+      <span data-l="copied"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Copied</span>
+    </button>
+  </div>
+  <p class="c-copy__hint" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-copy:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const btn = root.querySelector(".c-copy__btn");
+    const value = root.querySelector(".c-copy__value");
+    const hint = root.querySelector(".c-copy__hint");
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(value.textContent.trim());
+        btn.dataset.state = "copied";
+        hint.textContent = "Copied to clipboard.";
+        setTimeout(() => { btn.dataset.state = "idle"; hint.textContent = ""; }, 1500);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(value);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        btn.dataset.state = "failed";
+        hint.textContent = "Copy is blocked here. The text is selected: press Ctrl+C or Cmd+C.";
+      }
+    });
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="empty-state">
+  <header class="g-head">
+    <h3 class="g-h3">Empty state <code>empty-state</code></h3>
+    <p class="g-use">A list, table or panel with nothing in it yet, or a search or filter that matched nothing.</p>
+    <p class="g-never"><span>Never for:</span> Errors (say what failed and how to retry) or loading (use a skeleton).</p>
+    <p class="g-never"><span>States:</span> first use, no results for a filter or search, cleared filters</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-empty { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); max-width: 560px; }
+  .c-empty__panel { display: grid; gap: var(--s-4); padding: var(--s-8) var(--s-6); border: 1px dashed var(--input); border-radius: var(--corner-lg); background: var(--card); }
+  .c-empty__ghost { display: grid; gap: var(--s-2); }
+  .c-empty__ghost div { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s-3); padding: var(--s-2) var(--s-3); border-radius: var(--corner-sm); background: var(--muted); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-empty__ghost div span:last-child { text-align: right; }
+  .c-empty__title { margin: 0; font-size: var(--type-base); font-weight: var(--weight); }
+  .c-empty__text { margin: 0; color: var(--foreground-secondary); max-width: 46ch; }
+  .c-empty__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); }
+  .c-empty__primary { display: inline-flex; align-items: center; height: var(--control); padding: 0 var(--s-4); border: 0; border-radius: var(--corner); background: var(--primary); color: var(--primary-foreground); font: inherit; cursor: pointer; }
+  .c-empty__link { padding: 0; border: 0; background: none; color: var(--foreground); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .c-empty__primary:focus-visible, .c-empty__link:focus-visible, .c-empty__chip button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-empty__chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .c-empty__chip { display: inline-flex; align-items: center; gap: var(--s-1); height: 28px; padding: 0 var(--s-2) 0 var(--s-3); border-radius: 999px; background: var(--muted); font-size: var(--type-sm); }
+  .c-empty__chip button { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted-foreground); cursor: pointer; font: inherit; }
+</style>
+
+<div class="c-empty">
+  <section class="c-empty__panel" aria-labelledby="c-empty-a">
+    <div class="c-empty__ghost" aria-hidden="true">
+      <div><span>Client</span><span>Due date</span><span>Amount</span></div>
+    </div>
+    <h3 class="c-empty__title" id="c-empty-a">No invoices yet</h3>
+    <p class="c-empty__text">Invoices you send show here with their status, so you can see who has paid and who needs a reminder.</p>
+    <div class="c-empty__actions">
+      <button class="c-empty__primary" type="button">Create an invoice</button>
+      <button class="c-empty__link" type="button">Import from CSV</button>
+    </div>
+  </section>
+
+  <section class="c-empty__panel" aria-labelledby="c-empty-b">
+    <h3 class="c-empty__title" id="c-empty-b">No invoices match these filters</h3>
+    <div class="c-empty__chips">
+      <span class="c-empty__chip">Status: Overdue <button type="button" aria-label="Remove filter Status: Overdue"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>
+      <span class="c-empty__chip">Customer: Saltmarsh <button type="button" aria-label="Remove filter Customer: Saltmarsh"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>
+    </div>
+    <div class="c-empty__actions">
+      <button class="c-empty__link" type="button">Clear all filters</button>
+    </div>
+  </section>
+</div>
+  </div>
+</article>
+
+<article class="g-item" id="field">
+  <header class="g-head">
+    <h3 class="g-h3">Field with inline validation <code>field</code></h3>
+    <p class="g-use">Any form input. Validates when the person leaves the field, then re-checks as they fix it, so nobody is scolded mid-typing.</p>
+    <p class="g-never"><span>Never for:</span> Search boxes (no validation) or a placeholder standing in for the label.</p>
+    <p class="g-never"><span>States:</span> empty, filled, focused, invalid with message, disabled, read-only</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-field { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); max-width: 360px; }
+  .c-field__label { font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground); }
+  .c-field__input { min-width: 0; width: 100%; height: var(--control); padding: 0 var(--s-3); border: 1px solid var(--input); border-radius: var(--corner); background: var(--card); color: var(--foreground); font: inherit; transition: border-color var(--dur-1) var(--ease-ui); }
+  .c-field__input::placeholder { color: var(--muted-foreground); }
+  .c-field__input:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .c-field__input[aria-invalid="true"] { border-color: var(--destructive); }
+  .c-field__input:disabled { background: var(--muted); color: var(--muted-foreground); cursor: not-allowed; }
+  .c-field__note { margin: 0; min-height: var(--line-sm); display: flex; gap: var(--s-1); align-items: flex-start; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-field__note[data-error] { color: var(--destructive); }
+  .c-field__note svg { flex: none; margin-top: var(--s-1); display: none; }
+  .c-field__note[data-error] svg { display: block; }
+</style>
+
+<div class="c-field">
+  <label class="c-field__label" for="c-field-email">Work email</label>
+  <input class="c-field__input" id="c-field-email" type="email" autocomplete="email" inputmode="email" aria-describedby="c-field-email-note" data-required data-message="Enter an email like name@company.com.">
+  <p class="c-field__note" id="c-field-email-note">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>
+    <span>We send the receipt here.</span>
+  </p>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-field:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const input = root.querySelector("input, textarea, select");
+    const note = root.querySelector(".c-field__note");
+    const text = note.querySelector("span");
+    const hint = text.textContent;
+    let checked = false;
+    const check = () => {
+      const empty = input.hasAttribute("data-required") && !input.value.trim();
+      const bad = empty || !input.checkValidity();
+      input.setAttribute("aria-invalid", String(bad));
+      if (bad) { note.setAttribute("data-error", ""); text.textContent = empty ? "Enter your work email." : input.dataset.message; }
+      else { note.removeAttribute("data-error"); text.textContent = hint; }
+    };
+    input.addEventListener("blur", () => { checked = true; check(); });
+    input.addEventListener("input", () => { if (checked) check(); });
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="otp-input">
+  <header class="g-head">
+    <h3 class="g-h3">One-time code input <code>otp-input</code></h3>
+    <p class="g-use">Sign-in and verification codes sent by email, SMS or an authenticator app.</p>
+    <p class="g-never"><span>Never for:</span> Passwords, or codes longer than 8 characters (use one plain field).</p>
+    <p class="g-never"><span>States:</span> empty, typing, complete (submits), wrong code, expired, resend countdown, resend available</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-otp { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); max-width: 360px; }
+  .c-otp__title { margin: 0; font-size: var(--type-base); font-weight: var(--weight); }
+  .c-otp__sub { margin: 0; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-otp__boxes { display: flex; gap: var(--s-2); min-width: 0; border: 0; padding: 0; margin: 0; }
+  .c-otp__box { flex: 1 1 0; min-width: 0; max-width: 44px; height: 48px; text-align: center; border: 1px solid var(--input); border-radius: var(--corner); background: var(--card); color: var(--foreground); font: inherit; font-size: var(--type-lg); font-variant-numeric: tabular-nums; }
+  .c-otp__box:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .c-otp[data-state="error"] .c-otp__box { border-color: var(--destructive); }
+  .c-otp__msg { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-otp[data-state="error"] .c-otp__msg { color: var(--destructive); }
+  .c-otp__resend { justify-self: start; padding: 0; border: 0; background: none; color: var(--foreground); font: inherit; font-size: var(--type-sm); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .c-otp__resend:disabled { color: var(--muted-foreground); text-decoration: none; cursor: default; }
+  .c-otp__resend:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--corner-sm); }
+</style>
+
+<div class="c-otp" data-length="6" data-wait="30">
+  <p class="c-otp__title" id="c-otp-t">Enter the code we sent</p>
+  <p class="c-otp__sub">Sent to r•••@harbourline.co. It expires in 10 minutes. (Demo code: 246810.)</p>
+  <fieldset class="c-otp__boxes" aria-labelledby="c-otp-t"></fieldset>
+  <p class="c-otp__msg" role="status" aria-live="polite"></p>
+  <button class="c-otp__resend" type="button" disabled>Resend code in 0:30</button>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-otp:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const n = Number(root.dataset.length || 6);
+    const wrap = root.querySelector(".c-otp__boxes");
+    const msg = root.querySelector(".c-otp__msg");
+    const resend = root.querySelector(".c-otp__resend");
+    const boxes = Array.from({ length: n }, (_, i) => {
+      const b = document.createElement("input");
+      b.className = "c-otp__box";
+      b.inputMode = "numeric";
+      b.maxLength = 1;
+      b.setAttribute("aria-label", `Digit ${i + 1} of ${n}`);
+      if (i === 0) b.autocomplete = "one-time-code";
+      wrap.append(b);
+      return b;
+    });
+    let tries = 0;
+    // Replace with the real check. The demo accepts 246810.
+    const verify = (code) => code === "246810";
+    const submit = () => {
+      const code = boxes.map((b) => b.value).join("");
+      if (code.length < n) return;
+      const ok = verify(code);
+      boxes.forEach((b) => b.setAttribute("aria-invalid", String(!ok)));
+      if (ok) { root.dataset.state = "ok"; msg.textContent = "Code accepted. Signing you in."; return; }
+      root.dataset.state = "error";
+      tries += 1;
+      msg.textContent = `That code doesn't match (attempt ${tries}). Check the latest email and try again.`;
+    };
+    const fill = (from, text) => {
+      const digits = text.replace(/\D/g, "").slice(0, n - from).split("");
+      digits.forEach((d, k) => (boxes[from + k].value = d));
+      boxes[Math.min(from + digits.length, n - 1)].focus();
+      submit();
+    };
+    boxes.forEach((b, i) => {
+      b.addEventListener("input", () => {
+        root.dataset.state = "";
+        msg.textContent = "";
+        boxes.forEach((x) => x.removeAttribute("aria-invalid"));
+        if (b.value.length > 1 || /\D/.test(b.value)) { const v = b.value; b.value = ""; fill(i, v); return; }
+        if (b.value && i < n - 1) boxes[i + 1].focus();
+        submit();
+      });
+      b.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !b.value && i > 0) { boxes[i - 1].value = ""; boxes[i - 1].focus(); e.preventDefault(); }
+        if (e.key === "ArrowLeft" && i > 0) boxes[i - 1].focus();
+        if (e.key === "ArrowRight" && i < n - 1) boxes[i + 1].focus();
+      });
+      b.addEventListener("paste", (e) => { e.preventDefault(); fill(i, e.clipboardData.getData("text")); });
+    });
+    const countdown = () => {
+      let left = Number(root.dataset.wait || 30);
+      resend.disabled = true;
+      const tick = () => {
+        resend.textContent = left > 0 ? `Resend code in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "Resend code";
+        if (left-- <= 0) { resend.disabled = false; clearInterval(t); }
+      };
+      const t = setInterval(tick, 1000);
+      tick();
+    };
+    resend.addEventListener("click", () => { msg.textContent = "New code sent."; countdown(); });
+    countdown();
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="skeleton">
+  <header class="g-head">
+    <h3 class="g-h3">Skeleton loader <code>skeleton</code></h3>
+    <p class="g-use">A list, table, card or panel whose layout is known while its data loads, so the real content lands in the same place with no jump.</p>
+    <p class="g-never"><span>Never for:</span> Loads under 300ms (show nothing), actions in progress (use the stateful button), or unknown layouts (use a short status line).</p>
+    <p class="g-never"><span>States:</span> waiting (after a 300ms delay), loaded (replaced in place), failed (replaced by an inline error with Retry)</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-skel { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); max-width: 560px; border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); }
+  .c-skel__row { display: grid; grid-template-columns: 32px 1fr 88px; align-items: center; gap: var(--s-3); min-height: 56px; padding: 0 var(--s-4); border-top: 1px solid var(--border); }
+  .c-skel__row:first-child { border-top: 0; }
+  .c-skel__bone { height: 12px; border-radius: var(--corner-sm); background: color-mix(in srgb, var(--foreground) 10%, transparent); animation: c-skel-pulse 1.6s ease-in-out infinite; }
+  .c-skel__bone--dot { width: 32px; height: 32px; border-radius: 50%; }
+  .c-skel__lines { display: grid; gap: var(--s-2); }
+  .c-skel__row:nth-child(2) .c-skel__bone { animation-delay: 120ms; }
+  .c-skel__row:nth-child(3) .c-skel__bone { animation-delay: 240ms; }
+  @keyframes c-skel-pulse { 50% { opacity: 0.5; } }
+  @media (prefers-reduced-motion: reduce) { .c-skel__bone { animation: none; } }
+  .c-skel__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+
+<div class="c-skel" aria-busy="true">
+  <span class="c-skel__sr">Loading invoices</span>
+  <div aria-hidden="true">
+    <div class="c-skel__row"><span class="c-skel__bone c-skel__bone--dot"></span><span class="c-skel__lines"><span class="c-skel__bone" style="width: 60%"></span><span class="c-skel__bone" style="width: 35%"></span></span><span class="c-skel__bone"></span></div>
+    <div class="c-skel__row"><span class="c-skel__bone c-skel__bone--dot"></span><span class="c-skel__lines"><span class="c-skel__bone" style="width: 48%"></span><span class="c-skel__bone" style="width: 28%"></span></span><span class="c-skel__bone"></span></div>
+    <div class="c-skel__row"><span class="c-skel__bone c-skel__bone--dot"></span><span class="c-skel__lines"><span class="c-skel__bone" style="width: 70%"></span><span class="c-skel__bone" style="width: 40%"></span></span><span class="c-skel__bone"></span></div>
+  </div>
+</div>
+  </div>
+</article>
+
+<article class="g-item" id="stateful-button">
+  <header class="g-head">
+    <h3 class="g-h3">Stateful button <code>stateful-button</code></h3>
+    <p class="g-use">Any action that waits on the network: save, send, pay, publish. The button shows pending, done and failed in place, at a fixed width.</p>
+    <p class="g-never"><span>Never for:</span> Instant local actions (toggling a view), or navigation. Never fake a delay to show the states.</p>
+    <p class="g-never"><span>States:</span> idle, pending, success (returns to idle after 1.5s), error with a message, disabled</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-sbtn { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: inline-grid; gap: var(--s-2); justify-items: start; }
+  .c-sbtn__btn { display: inline-flex; align-items: center; gap: var(--s-2); height: var(--control); padding: 0 var(--s-4); border: 0; border-radius: var(--corner); background: var(--primary); color: var(--primary-foreground); font: inherit; cursor: pointer; transition: transform var(--dur-1) var(--ease-ui), opacity var(--dur-2) var(--ease-ui); }
+  .c-sbtn__btn:active { transform: scale(0.97); }
+  .c-sbtn__btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-sbtn__btn[aria-busy="true"] { opacity: 0.8; cursor: progress; }
+  .c-sbtn__labels { display: grid; }
+  .c-sbtn__labels > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: var(--s-2); visibility: hidden; }
+  .c-sbtn__btn[data-state="idle"] [data-l="idle"],
+  .c-sbtn__btn[data-state="error"] [data-l="idle"],
+  .c-sbtn__btn[data-state="pending"] [data-l="pending"],
+  .c-sbtn__btn[data-state="success"] [data-l="success"] { visibility: visible; }
+  .c-sbtn__spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: c-sbtn-spin 700ms linear infinite; }
+  @keyframes c-sbtn-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .c-sbtn__spin { animation: none; border-right-color: currentColor; opacity: 0.5; } }
+  .c-sbtn__demo { margin: 0; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-sbtn__msg { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--destructive); }
+</style>
+
+<div class="c-sbtn" data-demo>
+  <button class="c-sbtn__btn" type="button" data-state="idle">
+    <span class="c-sbtn__labels">
+      <span data-l="idle">Save changes</span>
+      <span data-l="pending"><span class="c-sbtn__spin" aria-hidden="true"></span>Saving…</span>
+      <span data-l="success">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Saved
+      </span>
+    </span>
+  </button>
+  <p class="c-sbtn__msg" role="status" aria-live="polite"></p>
+  <p class="c-sbtn__demo">Demo: every third save fails, to show the error state.</p>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-sbtn:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const btn = root.querySelector(".c-sbtn__btn");
+    const msg = root.querySelector(".c-sbtn__msg");
+    let clicks = 0;
+    // Replace `action` with the real request. The demo fails every third press to show the error state.
+    const action = () => new Promise((ok, fail) => setTimeout(() => (++clicks % 3 === 0 ? fail(new Error("Couldn't save. Check your connection and try again.")) : ok()), 1200));
+    btn.addEventListener("click", async () => {
+      if (btn.dataset.state === "pending") return;
+      btn.dataset.state = "pending";
+      btn.setAttribute("aria-busy", "true");
+      msg.textContent = "";
+      try {
+        await action();
+        btn.dataset.state = "success";
+        msg.style.color = "var(--foreground-secondary)";
+        msg.textContent = "Changes saved.";
+        setTimeout(() => { if (btn.dataset.state === "success") { btn.dataset.state = "idle"; msg.textContent = ""; } }, 1500);
+      } catch (e) {
+        btn.dataset.state = "error";
+        msg.style.color = "";
+        msg.textContent = e.message;
+      } finally {
+        btn.removeAttribute("aria-busy");
+      }
+    });
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="undo-toast">
+  <header class="g-head">
+    <h3 class="g-h3">Undo toast <code>undo-toast</code></h3>
+    <p class="g-use">Confirming a reversible action (archive, move, delete to trash) and offering Undo, instead of an "Are you sure?" dialog.</p>
+    <p class="g-never"><span>Never for:</span> Irreversible actions (use a confirm step), errors that need action (show them inline), or marketing messages.</p>
+    <p class="g-never"><span>States:</span> shown, paused on hover or focus, undone, dismissed, stacked (newest replaces older)</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-undo { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); }
+  .c-undo__list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); max-width: 480px; }
+  .c-undo__row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-3) var(--s-4); border-top: 1px solid var(--border); }
+  .c-undo__row:first-child { border-top: 0; }
+  .c-undo__meta { font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .c-undo__act { height: 28px; padding: 0 var(--s-3); border: 1px solid var(--input); border-radius: var(--corner-sm); background: var(--card); color: var(--foreground); font: inherit; font-size: var(--type-sm); cursor: pointer; }
+  .c-undo__act:focus-visible, .c-undo__btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-undo__region { position: fixed; left: 50%; bottom: var(--s-6); z-index: 50; transform: translateX(-50%); }
+  .c-undo__toast { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4); border-radius: var(--corner); background: var(--foreground); color: var(--background); font-size: var(--type-sm); line-height: var(--line-sm); box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); transition: opacity var(--dur-2) var(--ease-ui), transform var(--dur-2) var(--ease-ui); }
+  .c-undo__toast[data-enter] { opacity: 0; transform: translateY(var(--s-2)); }
+  .c-undo__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .c-undo__btn { padding: var(--s-1) var(--s-2); border: 0; border-radius: var(--corner-sm); background: transparent; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+</style>
+
+<div class="c-undo" data-seconds="6">
+  <ul class="c-undo__list">
+    <li class="c-undo__row"><span>INV-2041, Harbourline Ferries <span class="c-undo__meta">€1,240.00</span></span><button class="c-undo__act" type="button">Archive</button></li>
+    <li class="c-undo__row"><span>INV-2042, Tidewater Kilns <span class="c-undo__meta">€386.50</span></span><button class="c-undo__act" type="button">Archive</button></li>
+    <li class="c-undo__row"><span>INV-2043, North Ward Rota <span class="c-undo__meta">€12,915.00</span></span><button class="c-undo__act" type="button">Archive</button></li>
+  </ul>
+  <div class="c-undo__region"></div>
+  <p class="c-undo__sr" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-undo:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const region = root.querySelector(".c-undo__region");
+    const sr = root.querySelector(".c-undo__sr");
+    const list = root.querySelector(".c-undo__list");
+    const ms = Number(root.dataset.seconds || 6) * 1000;
+    let timer, left, started, paused = false;
+    const close = () => {
+      clearTimeout(timer);
+      const hadFocus = region.contains(document.activeElement);
+      region.innerHTML = "";
+      // Never leave keyboard focus on a removed element.
+      if (hadFocus) (list.querySelector("button") || list).focus();
+    };
+    const start = () => { if (!paused) return; paused = false; started = Date.now(); timer = setTimeout(close, left); };
+    const pause = () => { if (paused) return; paused = true; clearTimeout(timer); left -= Date.now() - started; };
+    list.tabIndex = -1;
+    root.querySelectorAll(".c-undo__act").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const row = btn.closest("li");
+        const name = row.firstElementChild.firstChild.textContent.split(",")[0];
+        const next = row.nextElementSibling;
+        const parent = row.parentNode;
+        const byKeyboard = e.detail === 0;
+        row.remove(); // Replace with the real archive call.
+        clearTimeout(timer);
+        region.innerHTML = "";
+        const toast = document.createElement("div");
+        toast.className = "c-undo__toast";
+        toast.dataset.enter = "";
+        toast.innerHTML = `<span>${name} archived.</span><button class="c-undo__btn" type="button">Undo</button>`;
+        region.append(toast);
+        sr.textContent = `${name} archived. Undo is available for ${ms / 1000} seconds.`;
+        requestAnimationFrame(() => requestAnimationFrame(() => delete toast.dataset.enter));
+        const undo = toast.querySelector("button");
+        undo.setAttribute("aria-label", `Undo archiving ${name}`);
+        undo.addEventListener("click", () => {
+          parent.insertBefore(row, next);
+          clearTimeout(timer);
+          region.innerHTML = "";
+          sr.textContent = `${name} restored.`;
+          row.querySelector("button").focus();
+        });
+        toast.addEventListener("mouseenter", pause);
+        toast.addEventListener("focusin", pause);
+        toast.addEventListener("mouseleave", () => { if (!toast.contains(document.activeElement)) start(); });
+        toast.addEventListener("focusout", (ev) => { if (!toast.contains(ev.relatedTarget)) start(); });
+        left = ms;
+        paused = true;
+        start();
+        // A keyboard user lands on Undo; a pointer user keeps their place.
+        if (byKeyboard) undo.focus();
+        else if (!document.activeElement || document.activeElement === document.body) (next?.querySelector("button") || list).focus();
+      });
+    });
+  });
+})();
+</script>
+  </div>
+</article></section>
+<section class="g-group" id="g-data"><h2 class="g-h2">Data</h2>
+<article class="g-item" id="annotated-chart">
+  <header class="g-head">
+    <h3 class="g-h3">Annotated line chart <code>annotated-chart</code></h3>
+    <p class="g-use">One measure over time where the story is a change: the main chart of a panel, labelled at its end and marked where something happened.</p>
+    <p class="g-never"><span>Never for:</span> Two points (show the two numbers and the change), more than four series, or a sparkline inside every KPI tile.</p>
+    <p class="g-never"><span>States:</span> default, hover or focus crosshair with value, loading (skeleton block of the same height), no data, single point (shown as a number, not a line)</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-chart { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-4); max-width: 720px; padding: var(--s-5); border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); }
+  .c-chart__title { margin: 0; font-size: var(--type-base); font-weight: var(--weight); }
+  .c-chart__sub { margin: 0; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-chart svg { display: block; width: 100%; height: 240px; overflow: visible; outline: none; }
+  .c-chart__data summary { font-size: var(--type-sm); color: var(--foreground-secondary); cursor: pointer; }
+  .c-chart__data summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--corner-sm); }
+  .c-chart__data table { margin-top: var(--s-2); border-collapse: collapse; font-size: var(--type-sm); font-variant-numeric: tabular-nums; }
+  .c-chart__data th, .c-chart__data td { padding: var(--s-1) var(--s-4) var(--s-1) 0; text-align: left; border-bottom: 1px solid var(--border); font-weight: var(--weight); }
+  .c-chart__data td { text-align: right; }
+  .c-chart svg:focus-visible { box-shadow: 0 0 0 2px var(--ring); border-radius: var(--corner-sm); }
+  .c-chart .grid line { stroke: var(--border); }
+  .c-chart .tick { fill: var(--muted-foreground); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .c-chart .line { fill: none; stroke: var(--foreground); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .c-chart .end { fill: var(--foreground); }
+  .c-chart .end-label { fill: var(--foreground); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .c-chart .note line { stroke: var(--muted-foreground); stroke-dasharray: 4 4; }
+  .c-chart .note text { fill: var(--foreground-secondary); font-size: 14px; }
+  .c-chart .cross { pointer-events: none; opacity: 0; transition: opacity var(--dur-1) var(--ease-ui); }
+  .c-chart .cross[data-on] { opacity: 1; }
+  .c-chart .cross line { stroke: var(--muted-foreground); }
+  .c-chart .cross circle { fill: var(--card); stroke: var(--foreground); stroke-width: 2; }
+  .c-chart__read { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); font-variant-numeric: tabular-nums; }
+</style>
+
+<figure class="c-chart" style="margin: 0"
+  data-unit="€"
+  data-points='[["Jul",31200],["Aug",30400],["Sep",33100],["Oct",34800],["Nov",42890],["Dec",48210]]'
+  data-note='{"at":"Nov","text":"Card payments added"}'>
+  <div>
+    <p class="c-chart__title">Collections rose 39% after card payments went live</p>
+    <p class="c-chart__sub">Paid invoices per month, July to December 2026</p>
+  </div>
+  <svg role="group" tabindex="0" height="240"></svg>
+  <p class="c-chart__read" aria-live="polite"></p>
+  <details class="c-chart__data"><summary>Show data</summary><table></table></details>
+</figure>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-chart:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const pts = JSON.parse(root.dataset.points);
+    const note = root.dataset.note ? JSON.parse(root.dataset.note) : null;
+    const unit = root.dataset.unit || "";
+    const svg = root.querySelector("svg");
+    const read = root.querySelector(".c-chart__read");
+    const title = root.querySelector(".c-chart__title").textContent;
+    const fmt = (v) => `${unit}${v.toLocaleString("en-GB")}`;
+    const first = pts[0], last = pts[pts.length - 1];
+    svg.setAttribute("aria-label", `${title}. From ${fmt(first[1])} in ${first[0]} to ${fmt(last[1])} in ${last[0]}. Use the arrow keys, Home and End to read each value.`);
+    root.querySelector(".c-chart__data table").innerHTML = `<tr><th>Month</th><th>Value</th></tr>` + pts.map((p) => `<tr><th>${p[0]}</th><td>${fmt(p[1])}</td></tr>`).join("");
+    const vals = pts.map((p) => p[1]);
+    const step = 10 ** Math.floor(Math.log10(Math.max(...vals, 1))) / 2;
+    const lo = Math.floor((Math.min(...vals) * 0.9) / step) * step;
+    const hi = Math.max(Math.ceil(Math.max(...vals) / step) * step, lo + step);
+    const every = (hi - lo) / step > 5 ? step * 2 : step;
+    const ns = "http://www.w3.org/2000/svg";
+    let cur = pts.length - 1, on = false, x, y, cross, cl, cc;
+    const H = 240, T = 16, B = 32;
+    // Drawn at the real width, so text stays 14px on any screen.
+    const draw = () => {
+      const W = Math.max(200, svg.clientWidth);
+      const narrow = W < 480, L = 48, R = narrow ? 64 : 72;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      svg.replaceChildren();
+      x = (i) => L + (i * (W - L - R)) / (pts.length - 1);
+      y = (v) => T + ((hi - v) * (H - T - B)) / (hi - lo);
+      const el = (tag, attrs, parent = svg) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.append(e); return e; };
+      const grid = el("g", { class: "grid", "aria-hidden": "true" });
+      for (let v = Math.ceil(lo / every) * every; v <= hi; v += every) {
+        el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid);
+        el("text", { x: L - 8, y: y(v) + 5, "text-anchor": "end", class: "tick" }, grid).textContent = `${unit}${Math.round(v / 1000)}k`;
+      }
+      pts.forEach((p, i) => { if (!narrow || i % 2 === (pts.length - 1) % 2) el("text", { x: x(i), y: H - 8, "text-anchor": "middle", class: "tick", "aria-hidden": "true" }).textContent = p[0]; });
+      if (note && narrow) read.dataset.note = `${note.at}: ${note.text}.`;
+      if (note && !narrow) {
+        const i = pts.findIndex((p) => p[0] === note.at);
+        const g = el("g", { class: "note" });
+        el("line", { x1: x(i), x2: x(i), y1: T, y2: H - B }, g);
+        el("text", { x: x(i) - 8, y: T + 14, "text-anchor": "end" }, g).textContent = note.text;
+      }
+      el("path", { class: "line", d: pts.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p[1])}`).join(""), "aria-hidden": "true" });
+      el("circle", { class: "end", cx: x(pts.length - 1), cy: y(last[1]), r: 4, "aria-hidden": "true" });
+      el("text", { class: "end-label", x: x(pts.length - 1) + 10, y: y(last[1]) + 5, "aria-hidden": "true" }).textContent = fmt(last[1]);
+      cross = el("g", { class: "cross", "aria-hidden": "true" });
+      cl = el("line", { y1: T, y2: H - B }, cross);
+      cc = el("circle", { r: 5 }, cross);
+      if (on) show(cur);
+    };
+    const show = (i) => {
+      cur = i; on = true;
+      cl.setAttribute("x1", x(i)); cl.setAttribute("x2", x(i));
+      cc.setAttribute("cx", x(i)); cc.setAttribute("cy", y(pts[i][1]));
+      cross.setAttribute("data-on", "");
+      const prev = i ? ` (${pts[i][1] >= pts[i - 1][1] ? "+" : ""}${(((pts[i][1] - pts[i - 1][1]) / pts[i - 1][1]) * 100).toFixed(1)}% on ${pts[i - 1][0]})` : "";
+      read.textContent = `${pts[i][0]}: ${fmt(pts[i][1])}${prev}`;
+    };
+    const hide = () => { on = false; cross.removeAttribute("data-on"); read.textContent = read.dataset.note || ""; };
+    svg.addEventListener("pointermove", (e) => {
+      const r = svg.getBoundingClientRect();
+      const W = r.width, L = 48, R = W < 480 ? 64 : 72;
+      show(Math.max(0, Math.min(pts.length - 1, Math.round(((e.clientX - r.left - L) / (W - L - R)) * (pts.length - 1)))));
+    });
+    svg.addEventListener("pointerleave", hide);
+    svg.addEventListener("focus", () => show(cur));
+    svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", (e) => {
+      const k = { ArrowRight: cur + 1, ArrowLeft: cur - 1, Home: 0, End: pts.length - 1 }[e.key];
+      if (k === undefined) return;
+      e.preventDefault();
+      show(Math.max(0, Math.min(pts.length - 1, k)));
+    });
+    new ResizeObserver(() => { delete read.dataset.note; draw(); if (!on) read.textContent = read.dataset.note || ""; }).observe(svg);
+    draw();
+    read.textContent = read.dataset.note || "";
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="data-table">
+  <header class="g-head">
+    <h3 class="g-h3">Data table <code>data-table</code></h3>
+    <p class="g-use">Records people scan, compare, sort and act on: invoices, orders, users, deployments.</p>
+    <p class="g-never"><span>Never for:</span> Fewer than four rows of two fields (use a list), or a layout grid of cards.</p>
+    <p class="g-never"><span>States:</span> loading (skeleton rows), empty (empty-state), no results, sorted ascending or descending, row selected, row hover, long text truncated with the full value on hover</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-table { position: relative; font-family: var(--font-body); font-size: var(--type-sm); line-height: var(--line-sm); font-weight: var(--weight); color: var(--foreground); max-width: 760px; border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); overflow: auto; }
+  .c-table table { width: 100%; border-collapse: collapse; }
+  .c-table th, .c-table td { height: 56px; padding: 0 var(--s-3); border-top: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  .c-table thead th { height: 44px; position: sticky; top: 0; z-index: 1; border-top: 0; background: var(--card); color: var(--muted-foreground); font-weight: var(--weight); }
+  .c-table th:first-child, .c-table td:first-child { padding-left: var(--s-4); }
+  .c-table th:last-child, .c-table td:last-child { padding-right: var(--s-2); }
+  .c-table [data-num] { text-align: right; font-variant-numeric: tabular-nums; }
+  .c-table tbody tr:hover { background: var(--muted); }
+  .c-table__sort { display: inline-flex; align-items: center; gap: var(--s-1); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .c-table__sort:focus-visible, .c-table__menu-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--corner-sm); }
+  .c-table th[data-num] .c-table__sort { flex-direction: row-reverse; }
+  .c-table__sort svg { opacity: 0; transition: transform var(--dur-1) var(--ease-ui); }
+  .c-table th[aria-sort] .c-table__sort { color: var(--foreground); }
+  .c-table th[aria-sort] .c-table__sort svg { opacity: 1; }
+  .c-table th[aria-sort="ascending"] .c-table__sort svg { transform: rotate(180deg); }
+  .c-table__name { display: block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; color: var(--foreground); font-size: var(--type-sm); }
+  .c-table__sub { color: var(--muted-foreground); }
+  .c-table__menu { position: relative; width: 40px; }
+  .c-table__menu-btn { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--corner-sm); background: none; color: var(--muted-foreground); cursor: pointer; }
+  .c-table__menu-btn:hover { background: var(--background); color: var(--foreground); }
+  .c-table__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .c-table__pop { position: absolute; right: var(--s-2); top: 40px; z-index: 5; display: grid; min-width: 160px; padding: var(--s-1); border: 1px solid var(--border); border-radius: var(--corner); background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); }
+  .c-table__pop[hidden] { display: none; }
+  .c-table__pop button { height: 32px; padding: 0 var(--s-2); border: 0; border-radius: var(--corner-sm); background: none; color: var(--foreground); font: inherit; text-align: left; cursor: pointer; }
+  .c-table__pop button:hover, .c-table__pop button:focus-visible { background: var(--muted); outline: none; }
+  .c-table__pop [data-danger] { color: var(--destructive); }
+</style>
+
+<div class="c-table">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col"><button class="c-table__sort" type="button" data-key="customer">Customer<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></th>
+        <th scope="col">Status</th>
+        <th scope="col" aria-sort="ascending"><button class="c-table__sort" type="button" data-key="due">Due<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></th>
+        <th scope="col" data-num><button class="c-table__sort" type="button" data-key="amount">Amount<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></th>
+        <th scope="col"><span class="c-table__sr">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr data-customer="Harbourline Ferries" data-due="2026-12-04" data-amount="1240">
+        <td><span class="c-table__name">Harbourline Ferries</span><span class="c-table__sub">INV-2041</span></td>
+        <td><span class="c-pill" data-tone="negative">Overdue 14 days</span></td>
+        <td>4 Dec 2026</td><td data-num>€1,240.00</td>
+        <td class="c-table__menu"><button class="c-table__menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for INV-2041"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></td>
+      </tr>
+      <tr data-customer="Tidewater Kilns and Studio Pottery Cooperative" data-due="2026-12-21" data-amount="386.5">
+        <td><span class="c-table__name" title="Tidewater Kilns and Studio Pottery Cooperative">Tidewater Kilns and Studio Pottery Cooperative</span><span class="c-table__sub">INV-2042</span></td>
+        <td><span class="c-pill" data-tone="warning">Due in 3 days</span></td>
+        <td>21 Dec 2026</td><td data-num>€386.50</td>
+        <td class="c-table__menu"><button class="c-table__menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for INV-2042"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></td>
+      </tr>
+      <tr data-customer="North Ward Rota" data-due="2027-01-15" data-amount="12915">
+        <td><span class="c-table__name">North Ward Rota</span><span class="c-table__sub">INV-2043</span></td>
+        <td><span class="c-pill">Draft</span></td>
+        <td>15 Jan 2027</td><td data-num>€12,915.00</td>
+        <td class="c-table__menu"><button class="c-table__menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for INV-2043"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></td>
+      </tr>
+      <tr data-customer="Saltmarsh Bakery" data-due="2026-11-30" data-amount="74.2">
+        <td><span class="c-table__name">Saltmarsh Bakery</span><span class="c-table__sub">INV-2039</span></td>
+        <td><span class="c-pill" data-tone="positive">Paid</span></td>
+        <td>30 Nov 2026</td><td data-num>€74.20</td>
+        <td class="c-table__menu"><button class="c-table__menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for INV-2039"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="c-table__pop" role="menu" hidden>
+    <button type="button" role="menuitem" tabindex="-1">Open</button>
+    <button type="button" role="menuitem" tabindex="-1">Send reminder</button>
+    <button type="button" role="menuitem" tabindex="-1">Download PDF</button>
+    <button type="button" role="menuitem" tabindex="-1" data-danger>Void invoice</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-table:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const tbody = root.querySelector("tbody");
+    root.querySelectorAll(".c-table__sort").forEach((btn) => btn.addEventListener("click", () => {
+      const th = btn.closest("th");
+      const dir = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
+      root.querySelectorAll("th[aria-sort]").forEach((t) => t.removeAttribute("aria-sort"));
+      th.setAttribute("aria-sort", dir);
+      const key = btn.dataset.key;
+      const rows = [...tbody.rows].sort((a, b) => {
+        const x = a.dataset[key], y = b.dataset[key];
+        const c = key === "amount" ? x - y : x.localeCompare(y);
+        return dir === "ascending" ? c : -c;
+      });
+      tbody.append(...rows);
+    }));
+    const pop = root.querySelector(".c-table__pop");
+    const items = [...pop.querySelectorAll("button")];
+    let owner = null;
+    const close = (refocus = true) => {
+      if (!owner) return;
+      pop.hidden = true;
+      owner.setAttribute("aria-expanded", "false");
+      if (refocus) owner.focus();
+      owner = null;
+    };
+    root.querySelectorAll(".c-table__menu-btn").forEach((btn) => btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (owner === btn) return close();
+      if (owner) owner.setAttribute("aria-expanded", "false");
+      owner = btn;
+      btn.setAttribute("aria-expanded", "true");
+      pop.setAttribute("aria-label", btn.getAttribute("aria-label"));
+      // Anchor under the button, right edges aligned, inside the table's scroll box.
+      const r = btn.getBoundingClientRect(), base = root.getBoundingClientRect();
+      pop.hidden = false;
+      const top = r.bottom - base.top + root.scrollTop + 4;
+      const fitsBelow = r.bottom + pop.offsetHeight + 8 < Math.min(innerHeight, base.bottom) || r.top - pop.offsetHeight - 8 < base.top;
+      pop.style.top = `${fitsBelow ? top : r.top - base.top + root.scrollTop - pop.offsetHeight - 4}px`;
+      pop.style.right = `${base.right - r.right - root.scrollLeft}px`;
+      items[0].focus();
+    }));
+    pop.addEventListener("keydown", (e) => {
+      const i = items.indexOf(document.activeElement);
+      const k = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+      if (e.key === "Escape" || e.key === "Tab") { if (e.key === "Escape") e.preventDefault(); close(e.key === "Escape"); return; }
+      if (k === undefined) return;
+      e.preventDefault();
+      items[(k + items.length) % items.length].focus();
+    });
+    pop.addEventListener("focusout", (e) => { if (!pop.contains(e.relatedTarget) && e.relatedTarget !== owner) close(false); });
+    pop.addEventListener("click", () => close());
+    document.addEventListener("click", (e) => { if (!pop.contains(e.target)) close(false); });
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="kpi-strip">
+  <header class="g-head">
+    <h3 class="g-h3">KPI strip <code>kpi-strip</code></h3>
+    <p class="g-use">The few figures a screen exists to report, at the head of the panel they explain. One number and one short label per tile; the change, period and definition sit in a detail on hover, focus or tap.</p>
+    <p class="g-never"><span>Never for:</span> Decoration on a landing page, figures nobody acts on, or a sparkline and sentence crammed into each tile. In static output (decks, PDFs) put the detail in a caption under the strip.</p>
+    <p class="g-never"><span>States:</span> default, detail open (hover, focus, tap), loading (skeleton figure), no data ("No data for this period"), negative change</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-kpi { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); max-width: 720px; border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); }
+  .c-kpi__tile { position: relative; display: grid; gap: var(--s-1); padding: var(--s-4) var(--s-5); border-left: 1px solid var(--border); outline: none; cursor: default; }
+  .c-kpi__tile:first-child { border-left: 0; }
+  .c-kpi__tile:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); border-radius: var(--corner-lg); }
+  .c-kpi__value { font-size: var(--type-lg); line-height: var(--line-lg); font-variant-numeric: tabular-nums; }
+  .c-kpi__label { font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-kpi__detail { position: absolute; z-index: 10; top: calc(100% + var(--s-2)); left: var(--s-3); width: max-content; max-width: 240px; padding: var(--s-2) var(--s-3); border-radius: var(--corner); background: var(--foreground); color: var(--background); font-size: var(--type-sm); line-height: var(--line-sm); opacity: 0; transform: translateY(calc(var(--s-1) * -1)); pointer-events: none; transition: opacity var(--dur-1) var(--ease-ui), transform var(--dur-1) var(--ease-ui); }
+  .c-kpi__tile:hover .c-kpi__detail, .c-kpi__tile:focus-visible .c-kpi__detail, .c-kpi__tile[data-open] .c-kpi__detail { opacity: 1; transform: none; }
+  .c-kpi__tile[data-hide] .c-kpi__detail { opacity: 0; }
+  .c-kpi__detail b { font-weight: var(--weight-strong); }
+  @media (max-width: 520px) { .c-kpi__tile { border-left: 0; border-top: 1px solid var(--border); } .c-kpi__tile:first-child { border-top: 0; } }
+</style>
+
+<div class="c-kpi" role="list" aria-label="December invoices">
+  <div class="c-kpi__tile" role="listitem" tabindex="0" aria-describedby="c-kpi-d1">
+    <span class="c-kpi__value">€48,210</span>
+    <span class="c-kpi__label">Collected</span>
+    <span class="c-kpi__detail" id="c-kpi-d1" role="tooltip"><b>Up 12.4%</b> on November (€42,890). Paid invoices only, by payment date.</span>
+  </div>
+  <div class="c-kpi__tile" role="listitem" tabindex="0" aria-describedby="c-kpi-d2">
+    <span class="c-kpi__value">€9,640</span>
+    <span class="c-kpi__label">Overdue</span>
+    <span class="c-kpi__detail" id="c-kpi-d2" role="tooltip"><b>Down 3.1%</b> on November (€9,950). Unpaid 1+ day past the due date.</span>
+  </div>
+  <div class="c-kpi__tile" role="listitem" tabindex="0" aria-describedby="c-kpi-d3">
+    <span class="c-kpi__value">18 days</span>
+    <span class="c-kpi__label">Average time to pay</span>
+    <span class="c-kpi__detail" id="c-kpi-d3" role="tooltip"><b>2 days faster</b> than November. From sent to paid, across 64 invoices.</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Tap toggles the detail on touch screens; hover and focus are handled in CSS.
+  document.querySelectorAll(".c-kpi:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    root.querySelectorAll(".c-kpi__tile").forEach((t) => {
+      t.addEventListener("click", () => {
+        const open = t.hasAttribute("data-open");
+        root.querySelectorAll("[data-open]").forEach((o) => o.removeAttribute("data-open"));
+        if (!open) t.setAttribute("data-open", "");
+      });
+      // Escape hides the detail without moving focus (WCAG 1.4.13).
+      t.addEventListener("keydown", (e) => { if (e.key === "Escape") { t.setAttribute("data-hide", ""); t.removeAttribute("data-open"); } });
+      const reset = () => t.removeAttribute("data-hide");
+      t.addEventListener("blur", reset);
+      t.addEventListener("mouseleave", reset);
+    });
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="status-pill">
+  <header class="g-head">
+    <h3 class="g-h3">Status pill <code>status-pill</code></h3>
+    <p class="g-use">The state of a row or object (paid, overdue, failed, running), read at a glance in tables and headers.</p>
+    <p class="g-never"><span>Never for:</span> Decoration ("New", "AI", "Beta" sprinkled everywhere), counts, or anything clickable (use a button or filter chip).</p>
+    <p class="g-never"><span>States:</span> neutral, positive, warning, negative, running (pulsing dot, stops under reduced motion)</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-pill-demo { font-family: var(--font-body); display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .c-pill { --c: var(--muted-foreground); display: inline-flex; align-items: center; gap: var(--s-2); height: 24px; padding: 0 var(--s-2); border-radius: 999px; background: color-mix(in srgb, var(--c) 12%, transparent); color: color-mix(in srgb, var(--c) 80%, var(--foreground)); font-family: var(--font-body); font-size: var(--type-sm); line-height: var(--line-sm); font-weight: var(--weight); white-space: nowrap; }
+  .c-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+  .c-pill[data-tone="positive"] { --c: var(--success); }
+  .c-pill[data-tone="warning"] { --c: var(--warning); }
+  .c-pill[data-tone="negative"] { --c: var(--destructive); }
+  .c-pill[data-tone="running"] { --c: var(--foreground-secondary); }
+  .c-pill[data-tone="running"]::before { animation: c-pill-pulse 1.4s ease-in-out infinite; }
+  @keyframes c-pill-pulse { 50% { opacity: 0.3; } }
+  @media (prefers-reduced-motion: reduce) { .c-pill::before { animation: none !important; } }
+</style>
+
+<div class="c-pill-demo">
+  <span class="c-pill">Draft</span>
+  <span class="c-pill" data-tone="running">Sending</span>
+  <span class="c-pill" data-tone="positive">Paid</span>
+  <span class="c-pill" data-tone="warning">Due in 3 days</span>
+  <span class="c-pill" data-tone="negative">Overdue 14 days</span>
+</div>
+  </div>
+</article>
+
+<article class="g-item" id="uptime-strip">
+  <header class="g-head">
+    <h3 class="g-h3">Uptime strip <code>uptime-strip</code></h3>
+    <p class="g-use">Daily availability over a period on a status page or service screen, with the summary figure computed from the same bars so the numbers agree.</p>
+    <p class="g-never"><span>Never for:</span> A marketing claim with no monitoring behind it, or a decoration on a landing page.</p>
+    <p class="g-never"><span>States:</span> all good, degraded day, outage day, no data day (before monitoring began), day detail on hover, focus or tap</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-uptime { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-3); max-width: 720px; padding: var(--s-5); border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); }
+  .c-uptime__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2); }
+  .c-uptime__sum { color: var(--foreground-secondary); font-size: var(--type-sm); font-variant-numeric: tabular-nums; }
+  .c-uptime__scroll { overflow-x: auto; padding: var(--s-1) 0; }
+  .c-uptime__bars { position: relative; display: flex; height: 32px; min-width: calc(var(--days) * 6px); }
+  .c-uptime__bar { flex: 1; min-width: 6px; border: 0; border-right: 2px solid var(--card); padding: 0; border-radius: 3px; background: var(--success); background-clip: padding-box; cursor: default; }
+  .c-uptime__bar[data-level="degraded"] { background: var(--warning); }
+  .c-uptime__bar[data-level="down"] { background: var(--destructive); }
+  .c-uptime__bar[data-level="none"] { background: var(--muted); }
+  .c-uptime__bar:hover, .c-uptime__bar:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .c-uptime__axis { display: flex; justify-content: space-between; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-uptime__list summary { font-size: var(--type-sm); color: var(--foreground-secondary); cursor: pointer; }
+  .c-uptime__list summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--corner-sm); }
+  .c-uptime__list ul { margin: var(--s-2) 0 0; padding-left: var(--s-5); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); font-variant-numeric: tabular-nums; }
+  .c-uptime__tip { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); font-variant-numeric: tabular-nums; }
+</style>
+
+<div class="c-uptime" data-days="90" data-end="2026-12-18">
+  <div class="c-uptime__head"><span>API</span><span class="c-uptime__sum"></span></div>
+  <div class="c-uptime__scroll"><div class="c-uptime__bars" role="group" aria-label="Daily uptime. Use the arrow keys to move between days."></div></div>
+  <div class="c-uptime__axis"><span class="c-uptime__from"></span><span>Today</span></div>
+  <p class="c-uptime__tip" aria-live="polite">Hover, tap or use the arrow keys to see a day.</p>
+  <details class="c-uptime__list"><summary>Days with incidents</summary><ul></ul></details>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-uptime:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const days = Number(root.dataset.days || 90);
+    const end = new Date(root.dataset.end);
+    // Replace with real monitoring data: [{ date, uptime (0-100 or null), incident }].
+    const demo = Array.from({ length: days }, (_, i) => {
+      const date = new Date(end); date.setDate(end.getDate() - (days - 1 - i));
+      const special = { 21: [99.12, "Elevated error rate in eu-west"], 58: [97.40, "Database failover"], 59: [99.86, "Recovery after failover"] }[i];
+      return { date, uptime: i < 4 ? null : special ? special[0] : 100, incident: special ? special[1] : "" };
+    });
+    const bars = root.querySelector(".c-uptime__bars");
+    bars.style.setProperty("--days", days);
+    const tip = root.querySelector(".c-uptime__tip");
+    const fmt = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    const known = demo.filter((d) => d.uptime !== null);
+    const avg = known.reduce((s, d) => s + d.uptime, 0) / known.length;
+    root.querySelector(".c-uptime__sum").textContent = `${avg.toFixed(2)}% uptime over ${known.length} days`;
+    root.querySelector(".c-uptime__from").textContent = `${days} days ago` + (known.length < days ? `, monitoring from ${fmt(known[0].date)}` : "");
+    demo.forEach((d) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "c-uptime__bar";
+      b.dataset.level = d.uptime === null ? "none" : d.uptime < 99 ? "down" : d.uptime < 100 ? "degraded" : "ok";
+      const text = d.uptime === null ? `${fmt(d.date)}: no data, monitoring had not started` : `${fmt(d.date)}: ${d.uptime.toFixed(2)}%${d.incident ? `, ${d.incident}` : ", no incidents"}`;
+      b.setAttribute("aria-label", text);
+      const show = () => (tip.textContent = text);
+      b.addEventListener("mouseenter", show);
+      b.addEventListener("focus", show);
+      b.addEventListener("click", show);
+      b.tabIndex = -1;
+      bars.append(b);
+    });
+    // The bars are small targets; this list gives the same detail as full-size text.
+    root.querySelector(".c-uptime__list ul").innerHTML = demo.filter((d) => d.incident).map((d) => `<li>${fmt(d.date)}: ${d.uptime.toFixed(2)}%, ${d.incident}</li>`).join("") || "<li>No incidents in this period.</li>";
+    // One tab stop for the strip; arrow keys, Home and End move between days.
+    const all = [...bars.children];
+    all[all.length - 1].tabIndex = 0;
+    bars.addEventListener("keydown", (e) => {
+      const i = all.indexOf(document.activeElement);
+      const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key];
+      if (i < 0 || k === undefined) return;
+      e.preventDefault();
+      const to = all[Math.max(0, Math.min(all.length - 1, k))];
+      all.forEach((x) => (x.tabIndex = x === to ? 0 : -1));
+      to.focus();
+      to.scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
+    const sc = root.querySelector(".c-uptime__scroll");
+    sc.scrollLeft = sc.scrollWidth;
+  });
+})();
+</script>
+  </div>
+</article></section>
+<section class="g-group" id="g-ai"><h2 class="g-h2">AI interfaces</h2>
+<article class="g-item" id="agent-steps">
+  <header class="g-head">
+    <h3 class="g-h3">Agent steps <code>agent-steps</code></h3>
+    <p class="g-use">An agent or long AI task at work: each step it takes, what it touched, how long it took, with a way to stop it. Replaces a bare "Thinking...".</p>
+    <p class="g-never"><span>Never for:</span> A one-second reply (show nothing, then the answer), or invented steps that do not match what the system does.</p>
+    <p class="g-never"><span>States:</span> pending, running (present-tense label, elapsed time ticking), done (past-tense label), failed with reason, stopped by the person, waiting for approval</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-steps { font-family: var(--font-body); font-size: var(--type-sm); line-height: var(--line-sm); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-3); max-width: 560px; padding: var(--s-4); border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); }
+  .c-steps__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  .c-steps__title { margin: 0; font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); }
+  .c-steps__stop[aria-disabled="true"] { color: var(--muted-foreground); cursor: default; }
+  .c-steps li[data-state="stopped"] .c-steps__name { color: var(--muted-foreground); }
+  .c-steps__stop { height: 28px; padding: 0 var(--s-3); border: 1px solid var(--input); border-radius: var(--corner-sm); background: var(--card); color: var(--foreground); font: inherit; cursor: pointer; }
+  .c-steps__stop:focus-visible, .c-steps__toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+  .c-steps li { display: grid; grid-template-columns: 20px 1fr auto; gap: var(--s-2); align-items: start; }
+  .c-steps__icon { width: 20px; height: 20px; display: grid; place-items: center; color: var(--muted-foreground); }
+  .c-steps li[data-state="done"] .c-steps__icon { color: var(--success); }
+  .c-steps li[data-state="failed"] .c-steps__icon { color: var(--destructive); }
+  .c-steps li[data-state="pending"] .c-steps__name { color: var(--muted-foreground); }
+  .c-steps__spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: c-steps-spin 700ms linear infinite; }
+  @keyframes c-steps-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .c-steps__spin { animation: none; border-right-color: currentColor; opacity: 0.5; } }
+  .c-steps__time { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .c-steps__toggle { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .c-steps__detail { grid-column: 2 / 4; margin: var(--s-1) 0 var(--s-2); padding: var(--s-2) var(--s-3); border-radius: var(--corner-sm); background: var(--muted); color: var(--foreground-secondary); font-family: var(--font-code); font-size: var(--type-sm); white-space: pre-wrap; }
+  .c-steps__detail[hidden] { display: none; }
+  .c-steps__live { margin: 0; min-height: var(--line-sm); color: var(--foreground-secondary); }
+</style>
+
+<section class="c-steps" aria-labelledby="c-steps-t">
+  <div class="c-steps__head">
+    <p class="c-steps__title" id="c-steps-t">Preparing payment reminders</p>
+    <button class="c-steps__stop" type="button">Stop</button>
+  </div>
+  <ol></ol>
+  <p class="c-steps__live" role="status" aria-live="polite"></p>
+</section>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-steps:not([data-ready])").forEach((root, n) => {
+    root.dataset.ready = "";
+    // Replace with the agent's real step stream. Each step has a running and a done label.
+    const steps = [
+      { doing: "Finding invoices overdue or due this week", done: "Found 2 invoices overdue or due this week", detail: "invoices.list(due_before=\"2026-12-25\", status=\"open\") → 2 results", ms: 900 },
+      { doing: "Reading payment history for 2 customers", done: "Read payment history for 2 customers", detail: "Harbourline Ferries: paid late twice in 2026\nTidewater Kilns: always paid on time", ms: 1600 },
+      { doing: "Drafting 2 reminder emails", done: "Drafted 2 reminder emails", detail: "Tone set by history: firm for Harbourline, a friendly heads-up for Tidewater", ms: 2200 },
+      { doing: "Waiting for your approval to send", done: "Approved", detail: "Nothing is sent until you approve.", ms: 0 },
+    ];
+    const ol = root.querySelector("ol");
+    const live = root.querySelector(".c-steps__live");
+    const stop = root.querySelector(".c-steps__stop");
+    const icons = { pending: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>', running: '<span class="c-steps__spin" aria-hidden="true"></span>', done: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', failed: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', stopped: '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>' };
+    const words = { pending: "not started", running: "in progress", done: "done", failed: "failed", stopped: "stopped" };
+    let rows, stopped, tick, timer;
+    const set = (li, i, state) => {
+      li.dataset.state = state;
+      li.querySelector(".c-steps__icon").innerHTML = icons[state];
+      li.querySelector(".c-steps__name").textContent = state === "done" ? steps[i].done : steps[i].doing;
+      li.querySelector(".c-steps__sr").textContent = `, ${words[state]}`;
+    };
+    const build = () => {
+      ol.innerHTML = "";
+      stopped = false;
+      stop.textContent = "Stop";
+      stop.removeAttribute("aria-disabled");
+      live.textContent = "";
+      rows = steps.map((st, i) => {
+        const li = document.createElement("li");
+        const id = `c-steps-${n}-${i}`;
+        li.innerHTML = `<span class="c-steps__icon"></span><button class="c-steps__toggle" type="button" aria-expanded="false" aria-controls="${id}"><span class="c-steps__name"></span><span class="c-steps__sr" style="position:absolute;width:1px;height:1px;overflow:hidden"></span></button><span class="c-steps__time"></span><div class="c-steps__detail" id="${id}" hidden></div>`;
+        li.querySelector(".c-steps__detail").textContent = st.detail;
+        const btn = li.querySelector("button"), det = li.querySelector(".c-steps__detail");
+        btn.addEventListener("click", () => { det.hidden = !det.hidden; btn.setAttribute("aria-expanded", String(!det.hidden)); });
+        ol.append(li);
+        set(li, i, "pending");
+        return li;
+      });
+      run(0);
+    };
+    const run = (i) => {
+      if (stopped || i >= rows.length) return;
+      const li = rows[i], st = steps[i], t0 = Date.now(), time = li.querySelector(".c-steps__time");
+      set(li, i, "running");
+      if (!st.ms) { live.textContent = "Nothing is sent until you approve."; stop.textContent = "Cancel"; return; }
+      tick = setInterval(() => (time.textContent = `${((Date.now() - t0) / 1000).toFixed(1)}s`), 100);
+      timer = setTimeout(() => { clearInterval(tick); time.textContent = `${(st.ms / 1000).toFixed(1)}s`; set(li, i, "done"); live.textContent = `${st.done}.`; run(i + 1); }, st.ms);
+    };
+    // aria-disabled keeps the button focusable, so focus never drops to the page.
+    stop.addEventListener("click", () => {
+      if (stop.dataset.mode === "replay") { delete stop.dataset.mode; build(); return; }
+      if (stopped) return;
+      stopped = true;
+      clearInterval(tick); clearTimeout(timer);
+      rows.forEach((r, i) => { if (r.dataset.state === "running") set(r, i, "stopped"); });
+      live.textContent = "Stopped. Nothing was sent.";
+      stop.textContent = "Start over";
+      stop.dataset.mode = "replay";
+    });
+    // The demo starts when it scrolls into view, so it can be watched.
+    new IntersectionObserver((entries, obs) => { if (entries[0].isIntersecting) { obs.disconnect(); build(); } }, { threshold: 0.5 }).observe(root);
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="approval-card">
+  <header class="g-head">
+    <h3 class="g-h3">Approval card <code>approval-card</code></h3>
+    <p class="g-use">An agent about to do something with consequences (send, pay, delete, publish, spend) asks first, showing exactly what will happen, to whom, and whether it can be undone.</p>
+    <p class="g-never"><span>Never for:</span> Read-only steps (do them), or a vague "Allow the assistant to continue?" with no detail.</p>
+    <p class="g-never"><span>States:</span> waiting, editing a draft, running (every button locked), done with result, denied (agent told), failed (card stays, with the reason), expired (the request timed out; ask again)</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-approve { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-4); max-width: 560px; padding: var(--s-5); border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); }
+  .c-approve__title { margin: 0; font-size: var(--type-base); font-weight: var(--weight); }
+  .c-approve__meta { margin: 0; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-approve__list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--corner); }
+  .c-approve__list li { display: grid; grid-template-columns: 1fr auto; gap: var(--s-3); padding: var(--s-2) var(--s-3); border-top: 1px solid var(--border); font-size: var(--type-sm); line-height: var(--line-sm); }
+  .c-approve__list li:first-child { border-top: 0; }
+  .c-approve__list span:last-child { color: var(--muted-foreground); }
+  .c-approve__preview { margin: 0; padding: var(--s-3); border-radius: var(--corner); background: var(--muted); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); white-space: pre-wrap; }
+  .c-approve__label { margin: 0 0 calc(var(--s-2) * -1); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-approve__preview[contenteditable="true"] { background: var(--card); box-shadow: inset 0 0 0 1px var(--input); color: var(--foreground); outline: none; }
+  .c-approve__preview[contenteditable="true"]:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); }
+  .c-approve__btn[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
+  .c-approve__status:focus { outline: none; }
+  @media (max-width: 480px) { .c-approve__list li { grid-template-columns: 1fr; gap: 0; } }
+  .c-approve__row { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .c-approve__btn { height: var(--control); padding: 0 var(--s-4); border: 1px solid var(--input); border-radius: var(--corner); background: var(--card); color: var(--foreground); font: inherit; cursor: pointer; transition: transform var(--dur-1) var(--ease-ui); }
+  .c-approve__btn:active { transform: scale(0.97); }
+  .c-approve__btn[data-primary] { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+  .c-approve__btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-approve__status { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-approve[data-state="done"] .c-approve__row, .c-approve[data-state="denied"] .c-approve__row { display: none; }
+</style>
+
+<section class="c-approve" aria-labelledby="c-approve-t">
+  <div>
+    <p class="c-approve__title" id="c-approve-t">Send 2 payment reminders?</p>
+    <p class="c-approve__meta">From accounts@fennelstudio.com. Emails can't be unsent. No cost.</p>
+  </div>
+  <ul class="c-approve__list">
+    <li><span>Harbourline Ferries, INV-2041</span><span>€1,240.00, 14 days late</span></li>
+    <li><span>Tidewater Kilns, INV-2042</span><span>€386.50, due in 3 days</span></li>
+  </ul>
+  <p class="c-approve__label" id="c-approve-pl">Draft 1 of 2, to Ama Owusu at Harbourline Ferries</p>
+  <p class="c-approve__preview" aria-labelledby="c-approve-pl">Hi Ama, INV-2041 for €1,240.00 was due on 4 December. You can pay it here: pay.fennelstudio.com/2041. If it's already on its way, ignore this note.</p>
+  <div class="c-approve__row">
+    <button class="c-approve__btn" type="button" data-primary data-act="approve">Send 2 emails</button>
+    <button class="c-approve__btn" type="button" data-act="edit">Edit drafts</button>
+    <button class="c-approve__btn" type="button" data-act="deny">Don't send</button>
+  </div>
+  <p class="c-approve__status" role="status" aria-live="polite" tabindex="-1">The assistant waits for your answer.</p>
+</section>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-approve:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const status = root.querySelector(".c-approve__status");
+    const preview = root.querySelector(".c-approve__preview");
+    const btns = [...root.querySelectorAll("[data-act]")];
+    const [approve, edit, deny] = btns;
+    const lock = (on) => btns.forEach((b) => (on ? b.setAttribute("aria-disabled", "true") : b.removeAttribute("aria-disabled")));
+    let saved = preview.textContent;
+    const finish = (state, text) => { root.dataset.state = state; status.textContent = text; status.focus(); };
+    root.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-act]");
+      if (!b || b.getAttribute("aria-disabled") === "true") return;
+      const act = b.dataset.act;
+      if (act === "approve") {
+        root.dataset.state = "running";
+        lock(true);
+        status.textContent = "Sending…";
+        // Replace with the real call. On failure: lock(false), say what failed and keep the card.
+        setTimeout(() => finish("done", `Sent 2 emails at ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}. Replies go to accounts@fennelstudio.com.`), 1200);
+      }
+      if (act === "edit") {
+        const editing = root.dataset.state === "editing";
+        if (!editing) {
+          root.dataset.state = "editing";
+          preview.contentEditable = "true";
+          preview.setAttribute("role", "textbox");
+          preview.setAttribute("aria-multiline", "true");
+          preview.focus();
+          edit.textContent = "Save draft";
+          deny.textContent = "Cancel edit";
+          approve.setAttribute("aria-disabled", "true");
+          status.textContent = "Editing draft 1. Save to go back to the approval.";
+        } else {
+          saved = preview.textContent;
+          stopEditing("Draft saved. The assistant waits for your answer.");
+        }
+      }
+      if (act === "deny") {
+        if (root.dataset.state === "editing") { preview.textContent = saved; stopEditing("Edit cancelled."); return; }
+        finish("denied", "Not sent. The assistant has been told you declined.");
+      }
+    });
+    const stopEditing = (text) => {
+      root.dataset.state = "";
+      preview.contentEditable = "false";
+      preview.removeAttribute("role");
+      preview.removeAttribute("aria-multiline");
+      edit.textContent = "Edit drafts";
+      deny.textContent = "Don't send";
+      approve.removeAttribute("aria-disabled");
+      status.textContent = text;
+      edit.focus();
+    };
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="cited-answer">
+  <header class="g-head">
+    <h3 class="g-h3">Cited answer <code>cited-answer</code></h3>
+    <p class="g-use">An AI answer that draws on documents, pages or records. Each claim carries a numbered source the person can check without leaving the answer.</p>
+    <p class="g-never"><span>Never for:</span> Answers with no retrieval behind them (do not invent sources), or a source list tacked on with no link to the claims.</p>
+    <p class="g-never"><span>States:</span> streaming (sources appear as they are cited), done, source preview open (hover, focus, tap), no sources found (says so), copied, feedback given</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-cite { position: relative; font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); max-width: 640px; }
+  .c-cite__body p { margin: 0 0 var(--s-3); max-width: 65ch; }
+  .c-cite__nw { white-space: nowrap; }
+  .c-cite__mark { position: relative; display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin: 0 0 0 var(--s-1); padding: 0 var(--s-1); border: 0; border-radius: var(--corner-sm); background: var(--muted); color: var(--foreground-secondary); font: inherit; font-size: var(--type-sm); line-height: 1; vertical-align: 1px; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .c-cite__mark:hover, .c-cite__mark[aria-expanded="true"] { background: var(--foreground); color: var(--background); }
+  .c-cite__mark:focus-visible, .c-cite__act:focus-visible, .c-cite__src a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-cite__pop { position: absolute; z-index: 10; width: 320px; max-width: 80vw; padding: var(--s-3); border: 1px solid var(--border); border-radius: var(--corner); background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground); }
+  .c-cite__pop[hidden] { display: none; }
+  .c-cite__pop q { display: block; margin-top: var(--s-2); color: var(--foreground-secondary); }
+  .c-cite__src { margin: 0; padding: var(--s-3) 0 0; border-top: 1px solid var(--border); list-style: none; display: grid; gap: var(--s-2); font-size: var(--type-sm); line-height: var(--line-sm); counter-reset: src; }
+  .c-cite__src li { display: grid; grid-template-columns: 24px 1fr; counter-increment: src; }
+  .c-cite__src li::before { content: counter(src); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .c-cite__src a { color: var(--foreground); text-decoration: underline; text-decoration-color: var(--input); text-underline-offset: 3px; }
+  .c-cite__src span { color: var(--muted-foreground); }
+  .c-cite__src li[data-flash] { background: var(--muted); border-radius: var(--corner-sm); }
+  .c-cite__actions { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+  .c-cite__act { height: 28px; padding: 0 var(--s-2); border: 0; border-radius: var(--corner-sm); background: none; color: var(--foreground-secondary); font: inherit; font-size: var(--type-sm); cursor: pointer; }
+  .c-cite__status { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-cite__act:hover { background: var(--muted); color: var(--foreground); }
+</style>
+
+<article class="c-cite">
+  <div class="c-cite__body">
+    <p>Harbourline can be charged late fees on INV-2041. Your terms allow 1.5% a month on balances unpaid after 30 <span class="c-cite__nw">days<button class="c-cite__mark" type="button" data-src="0">1</button>,</span> and Harbourline signed those terms in <span class="c-cite__nw">March<button class="c-cite__mark" type="button" data-src="1">2</button>.</span></p>
+    <p>The invoice is 14 days overdue, so a fee is not due yet. It starts on 3 January if the balance is still <span class="c-cite__nw">open<button class="c-cite__mark" type="button" data-src="0">1</button>.</span></p>
+  </div>
+  <ol class="c-cite__src">
+    <li><span><a href="#src-1">Standard payment terms, v3</a> <span>terms.pdf, page 2</span></span></li>
+    <li><span><a href="#src-2">Harbourline Ferries master agreement</a> <span>Contracts, signed 12 Mar 2026</span></span></li>
+  </ol>
+  <div class="c-cite__actions">
+    <button class="c-cite__act" type="button" data-copy>Copy</button>
+    <button class="c-cite__act" type="button" data-regen>Regenerate</button>
+    <button class="c-cite__act" type="button" aria-pressed="false">Helpful</button>
+    <button class="c-cite__act" type="button" aria-pressed="false">Not helpful</button>
+  </div>
+  <p class="c-cite__status" role="status" aria-live="polite"></p>
+  <div class="c-cite__pop" role="tooltip" id="c-cite-pop" hidden></div>
+</article>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-cite:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    // Replace with the retrieval results: title, location and the passage that supports the claim.
+    const sources = [
+      { title: "Standard payment terms, v3", where: "terms.pdf, page 2", quote: "Balances unpaid 30 days after the due date accrue interest at 1.5% per month." },
+      { title: "Harbourline Ferries master agreement", where: "Signed 12 Mar 2026", quote: "The Customer accepts the Supplier's Standard Payment Terms as amended from time to time." },
+    ];
+    const pop = root.querySelector(".c-cite__pop");
+    const status = root.querySelector(".c-cite__status");
+    const items = root.querySelectorAll(".c-cite__src li");
+    let open = null;
+    const hide = () => { if (!open) return; open.setAttribute("aria-expanded", "false"); pop.hidden = true; open = null; };
+    // Each marker is always described by its source's location and passage, open or not.
+    sources.forEach((s, i) => {
+      const d = document.createElement("span");
+      d.id = `${pop.id}-d${i}`;
+      d.hidden = true;
+      d.textContent = `${s.where}. "${s.quote}"`;
+      root.append(d);
+    });
+    const show = (m) => {
+      if (open === m) return;
+      hide();
+      const s = sources[m.dataset.src];
+      pop.innerHTML = `<strong style="font-weight:var(--weight)"></strong><br><span style="color:var(--muted-foreground)"></span><q></q>`;
+      pop.querySelector("strong").textContent = s.title;
+      pop.querySelector("span").textContent = s.where;
+      pop.querySelector("q").textContent = s.quote;
+      const r = m.getBoundingClientRect(), base = root.getBoundingClientRect();
+      pop.style.left = `${Math.min(r.left - base.left, base.width - 320)}px`;
+      pop.style.top = `${r.bottom - base.top + 8}px`;
+      pop.hidden = false;
+      m.setAttribute("aria-expanded", "true");
+
+      open = m;
+    };
+    root.querySelectorAll(".c-cite__mark").forEach((m) => {
+      m.setAttribute("aria-label", `Source ${Number(m.dataset.src) + 1}: ${sources[m.dataset.src].title}`);
+      m.setAttribute("aria-expanded", "false");
+      m.setAttribute("aria-describedby", `${pop.id}-d${m.dataset.src}`);
+      m.addEventListener("mouseenter", () => show(m));
+      m.addEventListener("focus", () => show(m));
+      m.addEventListener("mouseleave", hide);
+      m.addEventListener("blur", hide);
+      m.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); hide(); } });
+      m.addEventListener("click", () => { const li = items[m.dataset.src]; li.setAttribute("data-flash", ""); setTimeout(() => li.removeAttribute("data-flash"), 1200); });
+    });
+    root.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+    root.querySelectorAll("[aria-pressed]").forEach((b) => b.addEventListener("click", () => {
+      root.querySelectorAll("[aria-pressed]").forEach((o) => o !== b && o.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+      status.textContent = b.getAttribute("aria-pressed") === "true" ? "Thanks, feedback recorded." : "";
+    }));
+    root.querySelector("[data-regen]").addEventListener("click", () => (status.textContent = "Regenerating the answer… (demo: nothing changes)"));
+    const copy = root.querySelector("[data-copy]");
+    copy.addEventListener("click", async () => {
+      try { const clone = root.querySelector(".c-cite__body").cloneNode(true); clone.querySelectorAll(".c-cite__mark").forEach((m) => m.remove()); await navigator.clipboard.writeText(clone.textContent.replace(/\s+/g, " ").trim()); copy.textContent = "Copied"; status.textContent = "Answer copied without the source numbers."; } catch { copy.textContent = "Copy blocked"; status.textContent = "Copy is blocked here."; }
+      setTimeout(() => (copy.textContent = "Copy"), 1500);
+    });
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="composer">
+  <header class="g-head">
+    <h3 class="g-h3">Chat composer <code>composer</code></h3>
+    <p class="g-use">The input of a chat or agent: grows with the text, takes attachments, sends on Enter, and turns into Stop while a reply streams.</p>
+    <p class="g-never"><span>Never for:</span> A search field (use search), or a hero decoration on a landing page that does nothing.</p>
+    <p class="g-never"><span>States:</span> empty (send disabled), typing, attachment added, attachment too large, near the length limit, sending, streaming (Stop), error (message kept, Retry)</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-comp { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-2); max-width: 640px; }
+  .c-comp__box { display: grid; gap: var(--s-2); padding: var(--s-3); border: 1px solid var(--input); border-radius: var(--corner-lg); background: var(--card); transition: border-color var(--dur-1) var(--ease-ui); }
+  .c-comp__box:focus-within { border-color: var(--foreground-secondary); outline: 2px solid var(--ring); outline-offset: 1px; }
+  .c-comp__text { min-height: var(--line-base); max-height: 200px; resize: none; border: 0; padding: 0; background: none; color: var(--foreground); font: inherit; outline: none; }
+  .c-comp__text::placeholder { color: var(--muted-foreground); }
+  .c-comp__files { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .c-comp__files:empty { display: none; }
+  .c-comp__file { display: inline-flex; align-items: center; gap: var(--s-2); height: 28px; padding: 0 var(--s-1) 0 var(--s-2); border-radius: var(--corner-sm); background: var(--muted); font-size: var(--type-sm); }
+  .c-comp__file span { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .c-comp__file button { width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--corner-sm); background: none; color: var(--muted-foreground); cursor: pointer; font: inherit; }
+  .c-comp__bar { display: flex; align-items: center; gap: var(--s-2); }
+  .c-comp__icon { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--corner); background: none; color: var(--foreground-secondary); cursor: pointer; }
+  .c-comp__icon:hover { background: var(--muted); color: var(--foreground); }
+  .c-comp__limit { margin-left: auto; font-size: var(--type-sm); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .c-comp__limit[data-over] { color: var(--destructive); }
+  .c-comp__send { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--corner); background: var(--primary); color: var(--primary-foreground); cursor: pointer; transition: opacity var(--dur-1) var(--ease-ui), transform var(--dur-1) var(--ease-ui); }
+  .c-comp__send:active { transform: scale(0.96); }
+  .c-comp__send:disabled { opacity: 0.4; cursor: not-allowed; }
+  .c-comp__send [data-i] { display: none; }
+  .c-comp__send[data-mode="send"] [data-i="send"], .c-comp__send[data-mode="stop"] [data-i="stop"] { display: block; }
+  .c-comp__icon:focus-visible, .c-comp__send:focus-visible, .c-comp__file button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-comp__status { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-comp__hint { margin: 0; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+</style>
+
+<form class="c-comp" data-limit="4000" data-max-mb="20">
+  <div class="c-comp__box">
+    <div class="c-comp__files" aria-label="Attachments"></div>
+    <label for="c-comp-t" style="position:absolute;width:1px;height:1px;overflow:hidden">Message</label>
+    <textarea class="c-comp__text" id="c-comp-t" rows="1" aria-describedby="c-comp-hint" placeholder="Ask about an invoice, a customer or a payment"></textarea>
+    <div class="c-comp__bar">
+      <button class="c-comp__icon" type="button" aria-label="Attach a file (PDF, CSV or image, up to 20 MB)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>
+      </button>
+      <input type="file" hidden accept=".pdf,.csv,image/*" multiple>
+      <span class="c-comp__limit"></span>
+      <button class="c-comp__send" type="submit" data-mode="send" aria-label="Send" disabled>
+        <svg data-i="send" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        <svg data-i="stop" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+  <p class="c-comp__hint" id="c-comp-hint">Enter to send, Shift+Enter for a new line.</p>
+  <p class="c-comp__status" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-comp:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const text = root.querySelector("textarea");
+    const send = root.querySelector(".c-comp__send");
+    const limitEl = root.querySelector(".c-comp__limit");
+    const files = root.querySelector(".c-comp__files");
+    const picker = root.querySelector("input[type=file]");
+    const hint = root.querySelector(".c-comp__status");
+    const size = (b) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
+    let band = 0;
+    const limit = Number(root.dataset.limit), maxMb = Number(root.dataset.maxMb);
+    let streaming = null;
+    const sync = () => {
+      text.style.height = "auto";
+      text.style.height = `${text.scrollHeight}px`;
+      const n = text.value.length;
+      limitEl.textContent = n > limit * 0.9 ? `${n.toLocaleString("en-GB")} / ${limit.toLocaleString("en-GB")}` : "";
+      limitEl.toggleAttribute("data-over", n > limit);
+      // Announce crossing the limits once, not every keystroke.
+      const nb = n > limit ? 2 : n > limit * 0.9 ? 1 : 0;
+      if (nb !== band) { band = nb; hint.textContent = nb === 2 ? `Over the ${limit.toLocaleString("en-GB")} character limit.` : nb === 1 ? "Close to the character limit." : ""; }
+      if (!streaming) send.disabled = (!text.value.trim() && !files.children.length) || n > limit;
+    };
+    const setMode = (m) => { send.dataset.mode = m; send.setAttribute("aria-label", m === "stop" ? "Stop the reply" : "Send"); };
+    text.addEventListener("input", sync);
+    text.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!streaming && !send.disabled) root.requestSubmit(); } });
+    root.querySelector(".c-comp__icon").addEventListener("click", () => picker.click());
+    picker.addEventListener("change", () => {
+      [...picker.files].forEach((f) => {
+        if (f.size > maxMb * 1024 * 1024) { hint.textContent = `${f.name} is over ${maxMb} MB, so it wasn't attached.`; return; }
+        const chip = document.createElement("span");
+        chip.className = "c-comp__file";
+        chip.innerHTML = `<b style="font-weight:inherit"></b><span>${size(f.size)}</span><button type="button">×</button>`;
+        chip.querySelector("b").textContent = f.name;
+        chip.querySelector("button").setAttribute("aria-label", `Remove ${f.name}`);
+        chip.querySelector("button").addEventListener("click", () => { chip.remove(); sync(); text.focus(); });
+        files.append(chip);
+      });
+      picker.value = "";
+      sync();
+    });
+    root.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (streaming) { clearTimeout(streaming); streaming = null; setMode("send"); hint.textContent = "Stopped. The partial reply is kept."; sync(); text.focus(); return; }
+      // Replace with the real send. The demo pretends a reply streams for 3 seconds.
+      text.value = ""; files.innerHTML = ""; sync();
+      setMode("stop"); send.disabled = false; hint.textContent = "Replying…"; text.focus();
+      streaming = setTimeout(() => { const had = document.activeElement === send; streaming = null; setMode("send"); hint.textContent = "Reply finished."; sync(); if (had) text.focus(); }, 3000);
+    });
+    sync();
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="diff-review">
+  <header class="g-head">
+    <h3 class="g-h3">Diff review <code>diff-review</code></h3>
+    <p class="g-use">An AI or teammate proposes changes to code, a document or settings, and the person accepts or rejects each change before it lands.</p>
+    <p class="g-never"><span>Never for:</span> Applying edits silently and showing a summary afterwards, or a "Changes made!" message with no diff.</p>
+    <p class="g-never"><span>States:</span> pending per hunk, accepted, rejected (struck through), all reviewed (apply button live), applied, conflict (the file changed since the suggestion: show it and ask for a fresh diff)</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-diff { font-family: var(--font-body); font-size: var(--type-sm); line-height: var(--line-sm); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-3); max-width: 720px; }
+  .c-diff__file { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
+  .c-diff__path { font-family: var(--font-code); font-size: var(--type-sm); }
+  .c-diff__count { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .c-diff__hunk { border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); overflow: hidden; transition: opacity var(--dur-2) var(--ease-ui); }
+  .c-diff__hunk[data-state="rejected"] .c-diff__code { text-decoration: line-through; text-decoration-color: var(--muted-foreground); }
+  .c-diff__hunk[data-state="rejected"] .c-diff__line[data-t="add"] { background: var(--muted); }
+  .c-diff__why { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--border); color: var(--foreground-secondary); }
+  .c-diff__code { margin: 0; overflow-x: auto; font-family: var(--font-code); font-size: var(--type-sm); line-height: var(--line-sm); }
+  .c-diff__line { display: grid; grid-template-columns: 40px 20px 1fr; padding-right: var(--s-3); white-space: pre; }
+  .c-diff__ln { padding-right: var(--s-2); text-align: right; color: var(--muted-foreground); user-select: none; }
+  .c-diff__sign { color: var(--muted-foreground); user-select: none; }
+  .c-diff__line[data-t="add"] { background: color-mix(in srgb, var(--success) 12%, transparent); }
+  .c-diff__line[data-t="del"] { background: color-mix(in srgb, var(--destructive) 12%, transparent); }
+  .c-diff__line[data-t] .c-diff__ln { color: var(--foreground-secondary); }
+  .c-diff__btn[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
+  .c-diff__line[data-t="add"] .c-diff__sign { color: var(--success); }
+  .c-diff__line[data-t="del"] .c-diff__sign { color: var(--destructive); }
+  .c-diff__acts { display: flex; gap: var(--s-1); flex: none; }
+  .c-diff__btn { height: 28px; padding: 0 var(--s-3); border: 1px solid var(--input); border-radius: var(--corner-sm); background: var(--card); color: var(--foreground); font: inherit; cursor: pointer; }
+  .c-diff__btn[aria-pressed="true"] { border-color: var(--foreground); background: var(--foreground); color: var(--background); }
+  .c-diff__btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-diff__apply { justify-self: start; height: var(--control); padding: 0 var(--s-4); border: 0; border-radius: var(--corner); background: var(--primary); color: var(--primary-foreground); font: inherit; font-size: var(--type-base); cursor: pointer; }
+  .c-diff__apply[aria-disabled="true"] { border: 1px solid var(--input); background: transparent; color: var(--muted-foreground); cursor: not-allowed; }
+  @media (max-width: 480px) { .c-diff__why { flex-direction: column; align-items: flex-start; } }
+  .c-diff__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+
+<section class="c-diff" aria-label="Suggested changes">
+  <div class="c-diff__file"><span class="c-diff__path">src/billing/late-fee.ts</span><span class="c-diff__count" aria-live="polite"></span></div>
+
+  <div class="c-diff__hunk" data-name="grace period">
+    <div class="c-diff__why"><span>Terms say fees start 30 days after the due date, not 14.</span><span class="c-diff__acts"><button class="c-diff__btn" type="button" data-v="accepted" aria-pressed="false">Accept</button><button class="c-diff__btn" type="button" data-v="rejected" aria-pressed="false">Reject</button></span></div>
+    <pre class="c-diff__code"><div class="c-diff__line"><span class="c-diff__ln">11</span><span class="c-diff__sign"> </span><span>export function lateFee(inv: Invoice, today: Date) {</span></div><div class="c-diff__line" data-t="del"><span class="c-diff__ln">12</span><span class="c-diff__sign">-<span class="c-diff__sr">removed</span></span><span>  const graceDays = 14;</span></div><div class="c-diff__line" data-t="add"><span class="c-diff__ln">12</span><span class="c-diff__sign">+<span class="c-diff__sr">added</span></span><span>  const graceDays = 30;</span></div><div class="c-diff__line"><span class="c-diff__ln">13</span><span class="c-diff__sign"> </span><span>  const late = daysBetween(inv.dueDate, today) - graceDays;</span></div></pre>
+  </div>
+
+  <div class="c-diff__hunk" data-name="monthly rate">
+    <div class="c-diff__why"><span>The rate is 1.5% a month; the code applied it per day.</span><span class="c-diff__acts"><button class="c-diff__btn" type="button" data-v="accepted" aria-pressed="false">Accept</button><button class="c-diff__btn" type="button" data-v="rejected" aria-pressed="false">Reject</button></span></div>
+    <pre class="c-diff__code"><div class="c-diff__line"><span class="c-diff__ln">14</span><span class="c-diff__sign"> </span><span>  if (late &lt;= 0) return 0;</span></div><div class="c-diff__line" data-t="del"><span class="c-diff__ln">15</span><span class="c-diff__sign">-<span class="c-diff__sr">removed</span></span><span>  return inv.balance * 0.015 * late;</span></div><div class="c-diff__line" data-t="add"><span class="c-diff__ln">15</span><span class="c-diff__sign">+<span class="c-diff__sr">added</span></span><span>  return inv.balance * 0.015 * Math.ceil(late / 30);</span></div></pre>
+  </div>
+
+  <button class="c-diff__apply" type="button" aria-disabled="true">Apply accepted changes</button>
+</section>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-diff:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const hunks = [...root.querySelectorAll(".c-diff__hunk")];
+    const count = root.querySelector(".c-diff__count");
+    const apply = root.querySelector(".c-diff__apply");
+    const sync = () => {
+      const done = hunks.filter((h) => h.dataset.state).length;
+      const ok = hunks.filter((h) => h.dataset.state === "accepted").length;
+      count.textContent = `${done} of ${hunks.length} reviewed`;
+      apply.setAttribute("aria-disabled", String(done < hunks.length || ok === 0));
+      apply.textContent = ok ? `Apply ${ok} accepted change${ok > 1 ? "s" : ""}` : "Apply accepted changes";
+    };
+    hunks.forEach((h) => h.querySelectorAll(".c-diff__btn").forEach((b) => {
+      b.setAttribute("aria-label", `${b.textContent} change: ${h.dataset.name}`);
+      b.addEventListener("click", () => {
+        if (root.hasAttribute("data-applied")) return;
+        h.dataset.state = b.dataset.v;
+        h.querySelectorAll(".c-diff__btn").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+        sync();
+      });
+    }));
+    apply.addEventListener("click", () => {
+      if (apply.getAttribute("aria-disabled") === "true") { count.textContent = `Review every change first: ${hunks.filter((h) => h.dataset.state).length} of ${hunks.length} reviewed`; return; }
+      apply.setAttribute("aria-disabled", "true"); apply.textContent = "Applied"; root.dataset.applied = ""; hunks.forEach((h) => h.querySelectorAll(".c-diff__btn").forEach((b) => b.setAttribute("aria-disabled", "true"))); count.textContent = "Changes applied to src/billing/late-fee.ts";
+    });
+    sync();
+  });
+})();
+</script>
+  </div>
+</article></section>
+<section class="g-group" id="g-page"><h2 class="g-h2">Page sections</h2>
+<article class="g-item" id="closing-action">
+  <header class="g-head">
+    <h3 class="g-h3">Closing action <code>closing-action</code></h3>
+    <p class="g-use">The one closing call to action at the end of a page: the outcome in one line, the action, and the fact that removes the last doubt.</p>
+    <p class="g-never"><span>Never for:</span> Repeating the same banner every few sections, fake urgency ("Only 3 spots left"), or a giant gradient band.</p>
+    <p class="g-never"><span>States:</span> default, phone width (action full width), with secondary contact link</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-close { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s-6) var(--s-12); max-width: 1040px; padding: var(--s-12) 0; border-top: 1px solid var(--border); }
+  .c-close__h { margin: 0; font-size: var(--type-lg); line-height: var(--line-lg); font-weight: var(--weight); max-width: 28ch; text-wrap: balance; }
+  .c-close__p { margin: var(--s-2) 0 0; color: var(--foreground-secondary); max-width: 52ch; }
+  .c-close__acts { display: grid; gap: var(--s-2); justify-items: start; }
+  .c-close__cta { display: inline-flex; align-items: center; height: 44px; padding: 0 var(--s-5); border-radius: var(--corner); background: var(--primary); color: var(--primary-foreground); text-decoration: none; transition: transform var(--dur-1) var(--ease-ui); }
+  .c-close__cta:active { transform: scale(0.97); }
+  .c-close__cta:focus-visible, .c-close__alt:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  .c-close__alt { font-size: var(--type-sm); color: var(--foreground-secondary); text-underline-offset: 3px; }
+  @media (max-width: 640px) { .c-close { grid-template-columns: 1fr; } .c-close__acts, .c-close__cta { width: 100%; justify-content: center; } }
+</style>
+
+<section class="c-close" aria-labelledby="c-close-h">
+  <div>
+    <h2 class="c-close__h" id="c-close-h">Send this month's invoices and let Fennel chase them</h2>
+    <p class="c-close__p">Free for your first 5 invoices every month. Studio is free for 14 days, and you can cancel from settings in two clicks.</p>
+  </div>
+  <div class="c-close__acts">
+    <a class="c-close__cta" href="#start">Send your first invoice</a>
+    <a class="c-close__alt" href="#sales">Moving from another tool? We'll import your clients.</a>
+  </div>
+</section>
+  </div>
+</article>
+
+<article class="g-item" id="faq">
+  <header class="g-head">
+    <h3 class="g-h3">FAQ <code>faq</code></h3>
+    <p class="g-use">The real questions buyers ask before they commit (what is free, what it costs, who holds the money, what happens to my data), answered in full, with a person to ask beside them.</p>
+    <p class="g-never"><span>Never for:</span> Invented questions that restate features ("Is it easy to use?"), or answers that say "Contact us" without answering.</p>
+    <p class="g-never"><span>States:</span> all closed, one or more open, many questions (add a search field above eight), phone width (contact moves under the list)</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-faq { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s-8) var(--s-12); max-width: 1040px; }
+  .c-faq__side { position: sticky; top: var(--s-6); align-self: start; display: grid; gap: var(--s-3); }
+  .c-faq__h { margin: 0; font-size: var(--type-lg); line-height: var(--line-lg); font-weight: var(--weight); }
+  .c-faq__side p { margin: 0; color: var(--foreground-secondary); }
+  .c-faq__side a { color: var(--foreground); text-underline-offset: 3px; }
+  .c-faq details { border-top: 1px solid var(--border); }
+  .c-faq details:last-child { border-bottom: 1px solid var(--border); }
+  .c-faq summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); padding: var(--s-4) 0; list-style: none; cursor: pointer; }
+  .c-faq summary::-webkit-details-marker { display: none; }
+  .c-faq summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: var(--s-1); border-right: 2px solid var(--muted-foreground); border-bottom: 2px solid var(--muted-foreground); transform: rotate(45deg); transition: transform var(--dur-2) var(--ease-ui); }
+  .c-faq details[open] summary::after { transform: rotate(-135deg); }
+  .c-faq summary:focus-visible, .c-faq__side a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--corner-sm); }
+  .c-faq details p { margin: 0 0 var(--s-4); max-width: 60ch; color: var(--foreground-secondary); }
+  @media (max-width: 760px) { .c-faq { grid-template-columns: 1fr; } .c-faq__side { position: static; order: 2; } }
+</style>
+
+<section class="c-faq" aria-labelledby="c-faq-h">
+  <div class="c-faq__side">
+    <h2 class="c-faq__h" id="c-faq-h">Questions before you switch</h2>
+    <p>Something not covered? Write to <a href="mailto:help@fennelstudio.com">help@fennelstudio.com</a>. A person replies within one working day.</p>
+  </div>
+  <div>
+    <details><summary>Who holds the money when a client pays?</summary><p>Payments go through Stripe into an account in your business's name. Fennel never holds your funds. Payouts reach your bank in two working days.</p></details>
+    <details><summary>What does a card payment cost?</summary><p>1.5% + €0.25 per payment on every plan, charged by the payment processor. Bank transfers to your own account are free.</p></details>
+    <details><summary>Can I bring my clients and open invoices?</summary><p>Yes. Import a CSV from any tool, or send us the export and we'll import it for you. Open invoices keep their numbers and due dates.</p></details>
+    <details><summary>What happens to my data if I leave?</summary><p>Export everything as CSV and PDF from settings at any time. We delete your account data 30 days after you close it, except records the law requires us to keep.</p></details>
+  </div>
+</section>
+  </div>
+</article>
+
+<article class="g-item" id="feature-tabs">
+  <header class="g-head">
+    <h3 class="g-h3">Feature tabs <code>feature-tabs</code></h3>
+    <p class="g-use">Showing three to five features on a landing page where each one has real UI to show. The list names the feature; the panel shows it working. Replaces three icon cards in a row.</p>
+    <p class="g-never"><span>Never for:</span> Features with nothing to show (write them as a plain list), or auto-rotating tabs that move while someone reads.</p>
+    <p class="g-never"><span>States:</span> one tab selected, keyboard focus, phone width (tabs become a stacked list with each view under its name), reduced motion (no fade)</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-ftabs { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s-8); align-items: start; max-width: 1040px; }
+  .c-ftabs__list { display: grid; gap: var(--s-1); }
+  .c-ftabs__tab { display: grid; gap: var(--s-1); padding: var(--s-3) var(--s-4); border: 0; border-left: 2px solid var(--border); background: none; color: var(--muted-foreground); font: inherit; text-align: left; cursor: pointer; transition: color var(--dur-2) var(--ease-ui), border-color var(--dur-2) var(--ease-ui); }
+  .c-ftabs__tab span { font-size: var(--type-sm); line-height: var(--line-sm); }
+  .c-ftabs__tab[aria-selected="true"] { border-left-color: var(--foreground); color: var(--foreground); }
+  .c-ftabs__tab { color: var(--foreground-secondary); }
+  .c-ftabs__tab[aria-selected="true"] span { color: var(--foreground-secondary); }
+  .c-ftabs__tab:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--corner-sm); }
+  .c-ftabs__panel { border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); padding: var(--s-5); min-height: 280px; animation: c-ftabs-in var(--dur-3) var(--ease-ui); }
+  .c-ftabs__panels { display: grid; }
+  .c-ftabs__panels > .c-ftabs__panel { grid-area: 1 / 1; }
+  /* Inactive panels keep their space, so switching tabs never changes the height. */
+  .c-ftabs__panel[data-off] { visibility: hidden; animation: none; }
+  @keyframes c-ftabs-in { from { opacity: 0; } }
+  .c-ftabs__panel:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-ftabs__mail { display: grid; gap: var(--s-3); font-size: var(--type-sm); line-height: var(--line-sm); }
+  .c-ftabs__mail dl { display: grid; grid-template-columns: 64px 1fr; gap: var(--s-1) var(--s-3); margin: 0; color: var(--foreground-secondary); }
+  .c-ftabs__mail dt { color: var(--muted-foreground); }
+  .c-ftabs__mail dd { margin: 0; }
+  .c-ftabs__mail p { margin: 0; padding-top: var(--s-3); border-top: 1px solid var(--border); font-size: var(--type-base); line-height: var(--line-base); }
+  .c-ftabs__rows { display: grid; font-size: var(--type-sm); line-height: var(--line-sm); }
+  .c-ftabs__rows div { display: grid; grid-template-columns: 1fr auto auto; gap: var(--s-4); align-items: center; padding: var(--s-3) 0; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  .c-ftabs__rows div:first-child { border-top: 0; }
+  /* Phone: each view sits under its own name. */
+  @media (max-width: 760px) {
+    .c-ftabs { grid-template-columns: 1fr; gap: var(--s-2); }
+    .c-ftabs__list, .c-ftabs__panels { display: contents; }
+    .c-ftabs__panel { min-height: 0; overflow-x: auto; }
+    .c-ftabs__panel[data-off] { display: none; }
+  }
+</style>
+
+<section class="c-ftabs">
+  <div class="c-ftabs__list" role="tablist" aria-label="Fennel features" aria-orientation="vertical">
+    <button class="c-ftabs__tab" role="tab" id="c-ft-1" aria-controls="c-fp-1" aria-selected="true">Reminders that sound like you<span>Fennel writes the nudge from your past emails and sends it on the day you choose.</span></button>
+    <button class="c-ftabs__tab" role="tab" id="c-ft-2" aria-controls="c-fp-2" aria-selected="false" tabindex="-1">Card and bank payments<span>A pay link on every invoice. Money lands in two working days.</span></button>
+    <button class="c-ftabs__tab" role="tab" id="c-ft-3" aria-controls="c-fp-3" aria-selected="false" tabindex="-1">Paid, matched, done<span>Payments match their invoice by themselves, so the books close without a spreadsheet.</span></button>
+  </div>
+  <div class="c-ftabs__panels">
+  <div class="c-ftabs__panel" role="tabpanel" id="c-fp-1" aria-labelledby="c-ft-1" tabindex="0">
+    <div class="c-ftabs__mail">
+      <dl><dt>To</dt><dd>Ama Owusu, Harbourline Ferries</dd><dt>Sends</dt><dd>Fri 18 Dec, 09:00, 14 days after due</dd></dl>
+      <p>Hi Ama, INV-2041 for €1,240.00 was due on 4 December. You can pay it here: pay.fennelstudio.com/2041. If it's already on its way, ignore this note.</p>
+    </div>
+  </div>
+  <div class="c-ftabs__panel" role="tabpanel" id="c-fp-2" aria-labelledby="c-ft-2" tabindex="0">
+    <div class="c-ftabs__rows">
+      <div><span>Lantern Row Books, Visa ending 4417</span><span class="c-pill" data-tone="positive">Paid</span><span>€860.00</span></div>
+      <div><span>Saltmarsh Bakery, bank transfer</span><span class="c-pill" data-tone="running">Clearing</span><span>€74.20</span></div>
+      <div><span>Payout to your account, ends 0391</span><span class="c-pill">Mon 21 Dec</span><span>€934.20</span></div>
+    </div>
+  </div>
+  <div class="c-ftabs__panel" role="tabpanel" id="c-fp-3" aria-labelledby="c-ft-3" tabindex="0">
+    <div class="c-ftabs__rows">
+      <div><span>Bank line: LANTERN ROW BKS 2036</span><span>matched to INV-2036</span><span>€860.00</span></div>
+      <div><span>Bank line: SALTMARSH BKRY</span><span>matched to INV-2039</span><span>€74.20</span></div>
+      <div><span>Bank line: TRANSFER REF 88213</span><span>needs a look</span><span>€390.00</span></div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-ftabs:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const tabs = [...root.querySelectorAll('[role="tab"]')];
+    const select = (t, focus) => {
+      tabs.forEach((o) => {
+        const on = o === t;
+        o.setAttribute("aria-selected", String(on));
+        o.tabIndex = on ? 0 : -1;
+        const panel = root.querySelector(`#${o.getAttribute("aria-controls")}`);
+        panel.toggleAttribute("data-off", !on);
+        panel.inert = !on;
+      });
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.style.order = 2 * i;
+      root.querySelector(`#${t.getAttribute("aria-controls")}`).style.order = 2 * i + 1;
+    });
+    select(tabs.find((t) => t.getAttribute("aria-selected") === "true") || tabs[0]);
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => {
+        const k = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (k === undefined) return;
+        e.preventDefault();
+        select(tabs[(k + tabs.length) % tabs.length], true);
+      });
+    });
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="pricing">
+  <header class="g-head">
+    <h3 class="g-h3">Pricing <code>pricing</code></h3>
+    <p class="g-use">The real pricing model on a page: as many tiers as the model has, what each next tier adds, a billing toggle whose saving is computed from the prices, and a route for buyers above the top tier.</p>
+    <p class="g-never"><span>Never for:</span> Forcing three tiers, a popularity badge with no usage data behind it, crossed-out prices that never existed, or "Contact us" as the only price.</p>
+    <p class="g-never"><span>States:</span> monthly, yearly (saving computed and shown), recommended tier marked only when the user's data supports it, phone width (tiers stack)</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-price { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-6); max-width: 880px; }
+  .c-price__toggle { display: inline-flex; justify-self: start; gap: var(--s-1); padding: var(--s-1); margin: 0; border: 0; border-radius: var(--corner); background: var(--muted); }
+  .c-price__toggle legend { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+  .c-price__toggle label { position: relative; display: inline-flex; align-items: center; gap: var(--s-2); height: 32px; padding: 0 var(--s-3); border-radius: var(--corner-sm); font-size: var(--type-sm); color: var(--foreground-secondary); cursor: pointer; transition: background var(--dur-2) var(--ease-ui), color var(--dur-2) var(--ease-ui); }
+  .c-price__toggle input { position: absolute; opacity: 0; }
+  .c-price__toggle label:has(input:checked) { background: var(--card); color: var(--foreground); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+  .c-price__toggle label:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .c-price__save { color: var(--success); }
+  .c-price__tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s-4); }
+  .c-price__tier { display: grid; align-content: start; gap: var(--s-4); padding: var(--s-6); border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); }
+  .c-price__name { margin: 0; font-size: var(--type-base); font-weight: var(--weight); }
+  .c-price__for { margin: 0; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-price__amount { display: flex; align-items: baseline; gap: var(--s-1); font-variant-numeric: tabular-nums; }
+  .c-price__amount b { font-size: var(--type-lg); line-height: var(--line-lg); font-weight: var(--weight-strong); }
+  .c-price__amount span { font-size: var(--type-sm); color: var(--muted-foreground); }
+  .c-price__billed { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-price__cta { display: inline-flex; justify-content: center; align-items: center; height: var(--control); border: 1px solid var(--input); border-radius: var(--corner); background: var(--card); color: var(--foreground); text-decoration: none; }
+  .c-price__cta[data-primary] { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+  .c-price__cta:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-price__list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); font-size: var(--type-sm); line-height: var(--line-sm); }
+  .c-price__list li { display: grid; grid-template-columns: 16px 1fr; gap: var(--s-2); color: var(--foreground-secondary); }
+  .c-price__list li::before { content: ""; width: 12px; height: 6px; margin-top: var(--s-1); border-left: 2px solid var(--foreground); border-bottom: 2px solid var(--foreground); transform: rotate(-45deg); }
+  .c-price__list li[data-head]::before { content: none; }
+  .c-price__list li[data-head] { display: block; color: var(--foreground); }
+  .c-price__more { margin: 0; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-price__more a { color: var(--foreground); text-underline-offset: 3px; }
+</style>
+
+<section class="c-price" data-discount="0.1667">
+  <fieldset class="c-price__toggle">
+    <legend>Billing period</legend>
+    <label><input type="radio" name="c-price-period" value="month" checked>Monthly</label>
+    <label><input type="radio" name="c-price-period" value="year">Yearly <span class="c-price__save"></span></label>
+  </fieldset>
+  <div class="c-price__tiers">
+    <article class="c-price__tier" data-monthly="0">
+      <div><p class="c-price__name">Free</p><p class="c-price__for">For a few clients a month</p></div>
+      <div class="c-price__amount"><b>€0</b></div>
+      <p class="c-price__billed">No card needed</p>
+      <a class="c-price__cta" href="#start">Start free</a>
+      <ul class="c-price__list"><li>5 invoices a month</li><li>Card and bank payments, 1.5% + €0.25 each</li><li>Email reminders on a fixed schedule</li></ul>
+    </article>
+    <article class="c-price__tier" data-monthly="15">
+      <div><p class="c-price__name">Studio</p><p class="c-price__for">For a studio that invoices every week</p></div>
+      <div class="c-price__amount"><b></b><span></span></div>
+      <p class="c-price__billed"></p>
+      <a class="c-price__cta" href="#studio" data-primary>Try Studio free for 14 days</a>
+      <ul class="c-price__list"><li data-head>Everything in Free, plus</li><li>Unlimited invoices</li><li>Reminders written in your voice</li><li>Automatic bank matching</li><li>Up to 10 people</li></ul>
+    </article>
+  </div>
+  <p class="c-price__more">More than 10 people or over €1M a year in invoices? <a href="#sales">Talk to us about volume pricing</a>.</p>
+</section>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-price:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const d = Number(root.dataset.discount);
+    const eur = (v) => `€${Number.isInteger(v) ? v : v.toFixed(2)}`;
+    const render = () => {
+      const yearly = root.querySelector('input[value="year"]').checked;
+      root.querySelectorAll(".c-price__tier").forEach((t) => {
+        const m = Number(t.dataset.monthly);
+        if (!m) return;
+        const year = Math.round(m * 12 * (1 - d));
+        t.querySelector(".c-price__amount b").textContent = yearly ? eur(year / 12) : eur(m);
+        t.querySelector(".c-price__amount span").innerHTML = 'a month<span style="position:absolute;width:1px;height:1px;overflow:hidden"> per workspace</span>';
+        t.querySelector(".c-price__billed").textContent = yearly ? `${eur(year)} billed yearly, after the trial` : "Billed monthly, after the trial";
+      });
+      const anyPaid = [...root.querySelectorAll(".c-price__tier")].find((t) => Number(t.dataset.monthly));
+      const m = Number(anyPaid.dataset.monthly);
+      const months = Math.round((m * 12 - Math.round(m * 12 * (1 - d))) / m);
+      root.querySelector(".c-price__save").textContent = months ? `${months} months free` : "";
+    };
+    root.querySelectorAll('input[type="radio"]').forEach((r) => r.addEventListener("change", render));
+    render();
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="product-hero">
+  <header class="g-head">
+    <h3 class="g-h3">Product hero <code>product-hero</code></h3>
+    <p class="g-use">The first screen of a landing page: what the product does, for whom, one action, and the product itself in view. Centered or split, as the direction or the user prefers.</p>
+    <p class="g-never"><span>Never for:</span> A badge pile, a tilted fake dashboard, stock people the user did not supply, or two equal buttons competing.</p>
+    <p class="g-never"><span>States:</span> centered layout, split layout, phone width (view under the copy), reduced motion (static view)</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-hero { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-12); align-items: center; padding: var(--s-16) var(--s-6); background: var(--background); }
+  .c-hero[data-layout="split"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .c-hero[data-layout="centered"] { justify-items: center; text-align: center; }
+  .c-hero__copy { display: grid; gap: var(--s-5); max-width: 560px; }
+  .c-hero[data-layout="centered"] .c-hero__copy { justify-items: center; }
+  .c-hero__h1 { margin: 0; font-size: var(--display); line-height: 1.04; letter-spacing: -0.025em; font-weight: var(--weight-strong); text-wrap: balance; }
+  .c-hero__lead { margin: 0; font-size: var(--type-lg); line-height: var(--line-lg); color: var(--foreground-secondary); max-width: 44ch; text-wrap: pretty; }
+  .c-hero__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); }
+  .c-hero__cta { display: inline-flex; align-items: center; height: 44px; padding: 0 var(--s-5); border-radius: var(--corner); background: var(--primary); color: var(--primary-foreground); text-decoration: none; transition: transform var(--dur-1) var(--ease-ui); }
+  .c-hero__cta:active { transform: scale(0.97); }
+  .c-hero__link { color: var(--foreground); text-underline-offset: 4px; }
+  .c-hero__cta:focus-visible, .c-hero__link:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  .c-hero__note { font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-hero__view { margin: 0; width: 100%; max-width: 720px; border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); box-shadow: 0 24px 48px rgb(0 0 0 / 0.08); overflow: hidden; text-align: left; }
+  .c-hero__bar { display: flex; justify-content: space-between; align-items: center; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border); font-size: var(--type-sm); color: var(--muted-foreground); }
+  .c-hero__inv { display: grid; gap: var(--s-4); padding: var(--s-5); }
+  .c-hero__inv-head { display: flex; justify-content: space-between; gap: var(--s-4); }
+  .c-hero__inv-head b { display: block; font-weight: var(--weight); }
+  .c-hero__inv-head span { font-size: var(--type-sm); color: var(--foreground-secondary); }
+  .c-hero__lines { display: grid; font-size: var(--type-sm); line-height: var(--line-sm); }
+  .c-hero__lines div { display: grid; grid-template-columns: 1fr auto; gap: var(--s-3); padding: var(--s-2) 0; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  .c-hero__lines div:last-child { font-size: var(--type-base); }
+  .c-hero__paid { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--corner); background: var(--muted); font-size: var(--type-sm); }
+  @media (max-width: 860px) { .c-hero[data-layout="split"] { grid-template-columns: 1fr; } .c-hero { padding: var(--s-12) var(--s-4); gap: var(--s-8); } .c-hero__h1 { font-size: 36px; } }
+</style>
+
+<section class="c-hero" data-layout="split" data-moment>
+  <div class="c-hero__copy">
+    <h1 class="c-hero__h1">Invoices that get paid</h1>
+    <p class="c-hero__lead">Fennel sends the reminder, takes the card payment and marks the invoice paid, so you stop checking who owes what.</p>
+    <div class="c-hero__acts">
+      <a class="c-hero__cta" href="#start">Send your first invoice</a>
+      <a class="c-hero__link" href="#demo">See a reminder</a>
+    </div>
+    <span class="c-hero__note">Free for 5 invoices a month. No card needed.</span>
+  </div>
+  <figure class="c-hero__view" aria-label="An invoice in Fennel, paid by card after one reminder">
+    <div class="c-hero__bar"><span>INV-2036</span><span class="c-pill" data-tone="positive">Paid</span></div>
+    <div class="c-hero__inv">
+      <div class="c-hero__inv-head"><div><b>Lantern Row Books</b><span>Due 1 Dec 2026</span></div><div style="text-align:right"><b>€860.00</b><span>Net 30</span></div></div>
+      <div class="c-hero__lines">
+        <div><span>Shop signage, 3 painted panels</span><span>€620.00</span></div>
+        <div><span>Window lettering</span><span>€240.00</span></div>
+        <div><span>Total</span><span>€860.00</span></div>
+      </div>
+      <div class="c-hero__paid"><span>Reminder sent Tue 15 Dec at 09:00. Paid by card the same day at 11:42.</span></div>
+    </div>
+  </figure>
+</section>
+  </div>
+</article>
+
+<article class="g-item" id="site-footer">
+  <header class="g-head">
+    <h3 class="g-h3">Site footer <code>site-footer</code></h3>
+    <p class="g-use">The end of a site, sized to the links that really exist: the name, a handful of links, legal, and a way to reach a person.</p>
+    <p class="g-never"><span>Never for:</span> Four columns of invented links, a newsletter field nobody asked for, or social icons for accounts that do not exist.</p>
+    <p class="g-never"><span>States:</span> one row (up to about eight links), two groups (product and company) when there are more, phone width (wraps)</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-foot { font-family: var(--font-body); font-size: var(--type-sm); line-height: var(--line-sm); font-weight: var(--weight); color: var(--foreground-secondary); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4) var(--s-8); max-width: 1040px; padding: var(--s-8) 0; border-top: 1px solid var(--border); }
+  .c-foot__name { color: var(--foreground); font-size: var(--type-base); }
+  .c-foot nav ul { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); margin: 0; padding: 0; list-style: none; }
+  .c-foot a { color: inherit; text-decoration: none; }
+  .c-foot a:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+  .c-foot a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--corner-sm); }
+  .c-foot__legal { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); color: var(--muted-foreground); }
+</style>
+
+<footer class="c-foot">
+  <span class="c-foot__name">Fennel</span>
+  <nav aria-label="Footer">
+    <ul>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#docs">Help centre</a></li>
+      <li><a href="#status">Status</a></li>
+      <li><a href="#changelog">Changelog</a></li>
+      <li><a href="mailto:help@fennelstudio.com">help@fennelstudio.com</a></li>
+    </ul>
+  </nav>
+  <div class="c-foot__legal">
+    <span>© 2026 Fennel Studio Ltd, Dublin</span>
+    <a href="#terms">Terms</a>
+    <a href="#privacy">Privacy</a>
+  </div>
+</footer>
+  </div>
+</article>
+
+<article class="g-item" id="symbiote-toggle">
+  <header class="g-head">
+    <h3 class="g-h3">Symbiote theme switch (opt-in) <code>symbiote-toggle</code></h3>
+    <p class="g-use">ONLY when the user asks for a playful, wild or out-of-the-box dark and light switch on a casual site (portfolio, personal site, playful brand). Black tendrils spread from the button across the page as it turns dark, and pull back to light. Never offer it by default.</p>
+    <p class="g-never"><span>Never for:</span> Any default theme toggle, product apps, dashboards, admin tools, docs, finance, health or government sites, or any request that did not ask for something wild. Use a plain sun and moon toggle there.</p>
+    <p class="g-never"><span>States:</span> light, dark, sweeping (click again to reverse), instant switch under reduced motion, instant when scrolling or leaving the tab mid-sweep, remembered choice across visits and tabs</p>
+  </header>
+  <div class="g-stage">
+<script>
+(() => {
+// Symbiote · Copyright (c) 2026 Vishal Kaithoju · MIT License
+
+/**
+ * Attach a reversible theme transition to a button.
+ * @param {string | HTMLElement} target Button or CSS selector
+ * @param {{duration?: number, storageKey?: string | null, darkClass?: string | null}} [options]
+ * @returns {{toggle: () => void, destroy: () => void}}
+ */
+function symbiote(target, options = {}) {
+  const button = typeof target === 'string' ? document.querySelector(target) : target
+  if (!(button instanceof HTMLElement))
+    throw new TypeError('Symbiote needs a button or a matching selector.')
+  const { duration, storageKey = 'symbiote-theme', darkClass = null } = options
+  if (duration !== undefined && (!Number.isFinite(duration) || duration < 0)) {
+    throw new RangeError('duration must be a non-negative number of milliseconds.')
+  }
+  if (darkClass !== null && (typeof darkClass !== 'string' || !darkClass || /\s/.test(darkClass))) {
+    throw new TypeError('darkClass must be a single class name.')
+  }
+  const root = document.documentElement
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const initial = root.dataset.theme === 'dark' || !!(darkClass && root.classList.contains(darkClass))
+  const originalPressed = button.getAttribute('aria-pressed')
+  const listeners = new AbortController()
+  const { signal } = listeners
+  let running = null
+  let graphicsLost = false
+
+  function apply(dark) {
+    root.dataset.theme = dark ? 'dark' : 'light'
+    if (darkClass) root.classList.toggle(darkClass, dark)
+    button.setAttribute('aria-pressed', String(dark))
+  }
+
+  function restore(value) {
+    const dark = value === 'dark' || (value !== 'light' && initial)
+    if (running) running.finish(dark)
+    else apply(dark)
+  }
+
+  if (storageKey) {
+    let saved
+    try {
+      saved = localStorage.getItem(storageKey)
+    } catch {}
+    restore(saved)
+    window.addEventListener(
+      'storage',
+      (event) => {
+        if (event.key !== storageKey && event.key !== null) return
+        if (event.storageArea === localStorage) restore(event.newValue)
+      },
+      { signal },
+    )
+  } else apply(initial)
+
+  // Keep switching available after a graphics reset.
+  function lost() {
+    graphicsLost = true
+    running?.finish()
+  }
+
+  function toggle() {
+    if (signal.aborted) return
+    const dark = running ? !running.dark : root.dataset.theme !== 'dark'
+    // Give immediate feedback, even if the sweep is still moving.
+    button.setAttribute('aria-pressed', String(dark))
+    if (storageKey) {
+      try {
+        localStorage.setItem(storageKey, dark ? 'dark' : 'light')
+      } catch {}
+    }
+    if (running) {
+      running.dark = dark
+      running.resetTimeout()
+      return
+    }
+    if (
+      duration === 0 ||
+      reduced.matches ||
+      document.hidden ||
+      graphicsLost ||
+      !window.Path2D ||
+      !window.CSS?.supports('mix-blend-mode', 'difference')
+    ) {
+      apply(dark)
+      return
+    }
+
+    const mobile = matchMedia('(max-width: 767px), (pointer: coarse)').matches
+    const ms = duration ?? (mobile ? (dark ? 1280 : 1140) : dark ? 1780 : 1620)
+    const rect = button.getBoundingClientRect()
+    const wash = layer('wash')
+    const ink = layer('ink')
+    const events = new AbortController()
+    const state = { dark, finish, resetTimeout }
+    running = state
+    let frame, timeout
+
+    function resetTimeout() {
+      clearTimeout(timeout)
+      timeout = setTimeout(finish, ms + 1000)
+    }
+
+    function finish(value = state.dark) {
+      if (running !== state) return
+      running = null
+      events.abort()
+      clearTimeout(timeout)
+      cancelAnimationFrame(frame)
+      wash.remove()
+      ink.remove()
+      wash.width = ink.width = 0
+      apply(value)
+    }
+
+    try {
+      const render = makeField(
+        ink,
+        wash,
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+        dark,
+        mobile,
+      )
+      if (!render) return finish()
+      document.body.append(wash, ink)
+      const settle = () => finish()
+      const passive = { signal: events.signal, passive: true }
+      for (const event of ['resize', 'scroll', 'pagehide'])
+        window.addEventListener(event, settle, passive)
+      document.addEventListener('visibilitychange', settle, passive)
+      reduced.addEventListener('change', settle, passive)
+      window.visualViewport?.addEventListener('resize', settle, passive)
+
+      // A second click changes direction without capturing a page or creating new canvases.
+      let previous = performance.now()
+      let progress = dark ? 0 : 1
+      function paint(now) {
+        if (running !== state) return
+        const elapsed = now - previous
+        if (elapsed > 250) return finish()
+        if (elapsed >= 15) {
+          previous = now
+          progress = clamp(progress + (state.dark ? elapsed : -elapsed) / ms)
+          if (progress === 0 || progress === 1) return finish()
+          try {
+            render(progress)
+          } catch {
+            return lost()
+          }
+        }
+        frame = requestAnimationFrame(paint)
+      }
+      resetTimeout()
+      frame = requestAnimationFrame(paint)
+    } catch {
+      lost()
+    }
+  }
+
+  function destroy() {
+    if (signal.aborted) return
+    listeners.abort()
+    running?.finish()
+    if (originalPressed === null) button.removeAttribute('aria-pressed')
+    else button.setAttribute('aria-pressed', originalPressed)
+  }
+
+  button.addEventListener('click', toggle, { signal })
+  for (const event of ['contextlost', 'webglcontextlost']) {
+    document.addEventListener(event, lost, { signal, capture: true })
+  }
+  return { toggle, destroy }
+}
+
+function layer(name) {
+  const canvas = document.createElement('canvas')
+  canvas.dataset.symbiote = name
+  canvas.setAttribute('aria-hidden', 'true')
+  Object.assign(canvas.style, {
+    position: 'fixed',
+    inset: '0',
+    display: 'block',
+    width: '100%',
+    height: '100%',
+    maxWidth: 'none',
+    maxHeight: 'none',
+    pointerEvents: 'none',
+    zIndex: '2147483647',
+    margin: '0',
+    border: '0',
+    padding: '0',
+    background: 'transparent',
+    mixBlendMode: name === 'wash' ? 'difference' : 'normal',
+  })
+  return canvas
+}
+
+// Keep artwork in its original colors. Measure visible rectangles once per sweep.
+function makeWash(canvas, spreading, w, h) {
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return null
+  ctx.scale(canvas.width / w, canvas.height / h)
+  const holes = []
+  for (const el of document.querySelectorAll('img,video,canvas,[data-symbiote-ignore]')) {
+    const r = el.getBoundingClientRect()
+    if (r.bottom <= 0 || r.top >= h || r.right <= 0 || r.left >= w) continue
+    holes.push([r.left, r.top, r.width, r.height])
+  }
+  return (boundary) => {
+    ctx.clearRect(0, 0, w, h)
+    ctx.save()
+    if (!spreading) boundary.rect(0, 0, w, h)
+    ctx.clip(boundary, 'evenodd')
+    ctx.fillStyle = spreading ? '#f5f5f5' : '#ffffff'
+    ctx.fillRect(0, 0, w, h)
+    for (const hole of holes) ctx.clearRect(...hole)
+    ctx.restore()
+  }
+}
+
+const { min, max, hypot, sin, cos, PI } = Math
+const tau = 2 * PI
+const clamp = (u) => max(0, min(1, u))
+function smooth(u) {
+  const s = clamp(u)
+  return s * s * (3 - 2 * s)
+}
+
+// Draw contours with a changing cross section instead of constant-width strokes.
+// Highlights follow the normals of the strand and break up around each bend.
+function ribbon(c, points, color, offset, thickness, closed = false) {
+  const count = points.length
+  const path = new Path2D()
+  for (const side of [1, -1]) {
+    for (let j = 0; j <= count; j++) {
+      const n = closed ? j % count : min(j, count - 1)
+      const p = points[side === 1 ? n : count - 1 - n]
+      const half = typeof thickness === 'number' ? thickness : thickness(p)
+      const d = p.r * (offset + side * half)
+      path.lineTo(p.x + p.nx * d, p.y + p.ny * d)
+    }
+  }
+  c.fillStyle = color
+  c.fill(path)
+}
+
+function coat(c, points, closed = false) {
+  // Round tight turns before offsetting the spine into two edges.
+  if (!closed) {
+    for (let pass = 0; pass < 2; pass++) {
+      let prev = points[0]
+      for (let i = 1; i < points.length - 1; i++) {
+        const p = points[i],
+          next = points[i + 1]
+        const x = (prev.x + 2 * p.x + next.x) / 4,
+          y = (prev.y + 2 * p.y + next.y) / 4
+        prev = p
+        points[i] = { ...p, x, y }
+      }
+    }
+  }
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i]
+    const prev = points[i - 1] || (closed ? points.at(-1) : p)
+    const next = points[i + 1] || (closed ? points[0] : p)
+    const dx = next.x - prev.x,
+      dy = next.y - prev.y
+    const length = hypot(dx, dy) || 1
+    p.nx = -dy / length
+    p.ny = dx / length
+    const facing = 0.55 * p.nx + 0.83 * p.ny
+    p.light = smooth(0.57 + 0.48 * facing + 0.34 * sin(p.phase))
+    p.glint = smooth(2.8 * (p.light - 0.67) + 0.27 * cos(1.7 * p.phase))
+  }
+  // Paint a narrow contact shadow along the body, avoiding a full-screen blur.
+  c.save()
+  c.translate(0, 2)
+  ribbon(c, points, '#00091a14', 0, 1.2, closed)
+  ribbon(c, points, '#00091a1a', 0, 1.07, closed)
+  c.restore()
+  ribbon(c, points, '#040508', 0, 1, closed)
+  ribbon(c, points, '#11151d', -0.29, (p) => 0.31 * p.light, closed)
+  ribbon(c, points, '#28313e', -0.44, (p) => 0.16 * p.light, closed)
+  ribbon(c, points, '#627589', -0.49, (p) => 0.07 * p.glint, closed)
+  ribbon(c, points, '#c1d4e5', -0.51, (p) => 0.026 * p.glint * p.glint, closed)
+  ribbon(c, points, '#1b232e', 0.69, (p) => 0.14 * (1 - 0.8 * p.light), closed)
+  ribbon(c, points, '#8e9bae', 0.7, (p) => 0.032 * smooth(0.75 - p.light + 0.32 * cos(p.phase)), closed)
+}
+
+function makeField(canvas, wash, x, y, spreading, mobile) {
+  const root = document.documentElement
+  const w = root.clientWidth,
+    h = root.clientHeight
+  if (!w || !h) return null
+  const far = hypot(max(x, w - x), max(y, h - y))
+  const scale = min(mobile ? min(w, h) / 530 : 1.55, far / 1110)
+  // A bounded, CPU-backed drawing surface keeps ribbon tessellation off the GPU.
+  const dpr = min(1.25, devicePixelRatio, Math.sqrt((mobile ? 540000 : 1250000) / (w * h)))
+  canvas.width = wash.width = Math.ceil(w * dpr)
+  canvas.height = wash.height = Math.ceil(h * dpr)
+  const c = canvas.getContext('2d', { willReadFrequently: true })
+  const shade = makeWash(wash, spreading, w, h)
+  if (!c || !shade) return null
+  c.scale(canvas.width / w, canvas.height / h)
+  const count = mobile ? 36 : 54
+  const arms = Array.from({ length: count }, (_, i) => {
+    const angle = (tau * (i + 0.31 * sin(i * 31))) / count
+    const seed = 3.71 * i
+    return {
+      angle,
+      seed,
+      dx: cos(angle),
+      dy: sin(angle),
+      length: 153 + 80 * sin(8.6 * i) + 46 * cos(i * 17),
+      size: 20 + 8 * cos(i * 5.6) + 5 * sin(i * 7.8),
+      speed: 17 + 4 * sin(i * 7),
+      side: i % 2 ? 1 : -1,
+    }
+  })
+  const segments = mobile ? 160 : 352
+  const trunkSteps = mobile ? 26 : 48,
+    forkSteps = mobile ? 12 : 22
+  const rootSteps = mobile ? 6 : 12
+  const angles = Array.from({ length: segments }, (_, i) => {
+    const a = (i * tau) / segments
+    return { a, dx: cos(a), dy: sin(a) }
+  })
+  return (t) => {
+    c.clearRect(0, 0, w, h)
+    const pulse = sin(PI * t)
+    const strength = scale * smooth(t * 3.8) * smooth((1 - t) * 4.4)
+    const radius = (far + 8) * (0.62 * t + 0.38 * smooth(t))
+    const wave = t * 7.5
+    function boundary(a) {
+      const folds =
+        44 * sin(5 * a + wave * 0.4) +
+        33 * cos(9 * a - wave * 0.36) +
+        20 * sin(16 * a + wave * 0.7) +
+        8 * cos(29 * a - wave) +
+        4 * sin(43 * a + wave)
+      return radius + folds * strength
+    }
+    const rim = []
+    const path = new Path2D()
+    for (const { a, dx, dy } of angles) {
+      const r = boundary(a)
+      const px = x + dx * r,
+        py = y + dy * r
+      const phase = 23 * a + wave
+      rim.push({ x: px, y: py, r: strength * (11 + 4 * sin(phase) + 3 * cos(7 * a - wave)), phase })
+      path.lineTo(px, py)
+    }
+    path.closePath()
+    shade(path)
+    if (strength < 0.01) return
+    coat(c, rim, true)
+
+    for (const { angle, seed, dx, dy, length, size, speed, side } of arms) {
+      const base = boundary(angle)
+      const bx = x + dx * base,
+        by = y + dy * base
+      if (bx < -90 * scale || bx > w + 90 * scale || by < -90 * scale || by > h + 90 * scale) continue
+      // The tip finds purchase, stretches out and waits while the root catches up.
+      // On release, adhesion holds each tip a little longer before it lets go.
+      const cycle = t * speed + seed
+      const grip = smooth(0.5 + 0.5 * sin(cycle))
+      const pull = spreading ? 1 : 0.88 + 0.34 * smooth(0.45 + 0.65 * sin(cycle - 1))
+      const reach = strength * (length * (0.74 + 0.32 * grip) + 14 * sin(cycle * 0.63)) * pull
+      const thickness = (size * strength * (0.91 - 0.24 * grip)) / Math.sqrt(pull)
+      const bend = 0.55 + 0.45 * pulse
+      // Sample along a trail fixed in page coordinates. As the root advances,
+      // the same bends travel down the body rather than sliding over the page.
+      function trail(distance) {
+        const k = distance / scale
+        return (
+          (25 * sin(k * 0.025 + seed) + 10 * cos(k * 0.049 + seed * 3) + 22 * sin(k * 0.014 - seed)) *
+          strength *
+          bend
+        )
+      }
+      const start = trail(base)
+      function center(u) {
+        const distance = base + reach * u
+        const offset =
+          trail(distance) -
+          start * (1 - smooth(u * 1.4)) +
+          strength * u * (11 * sin(cycle - 5 * u) + 18 * side * cos(cycle * 0.52 - 6 * u))
+        return { x: x + dx * distance - dy * offset, y: y + dy * distance + dx * offset }
+      }
+      const points = []
+      // A submerged root narrows into the dark surface behind the advancing rim.
+      for (let i = rootSteps; i > 0; i--) {
+        const v = i / rootSteps
+        const distance = base - 58 * strength * v
+        const offset = (trail(distance) - start) * 0.56
+        points.push({
+          x: x + distance * dx - offset * dy,
+          y: y + distance * dy + offset * dx,
+          r: thickness * (1 - smooth(v)),
+          phase: (distance / scale) * 0.064 - wave + seed,
+        })
+      }
+      for (let i = 0; i <= trunkSteps; i++) {
+        const u = i / trunkSteps
+        const phase = ((base + reach * u) / scale) * 0.064 - wave + seed
+        const taper = 0.72 * (1 - u) ** 2 + 0.28 * (1 - u) + 0.08
+        const bulge = (0.15 * sin(phase) + 0.09 * cos(phase * 1.86)) * smooth(u * 6)
+        const tip = 0.11 * grip * smooth((u - 0.84) * 9)
+        const r = thickness * (taper * (1 + bulge) + tip) * Math.sqrt(clamp((1 - u) * 18))
+        points.push({ ...center(u), r, phase })
+      }
+      // Smaller filaments split away from the trunk on their own rhythm.
+      const forks = length > (mobile ? 205 : 140) ? 2 : 1
+      for (let j = 0; j < forks; j++) {
+        const fork = []
+        const origin = j ? 0.53 : 0.25
+        const sign = j ? -side : side
+        const split = seed + j * 2 + wave * 1.43
+        const span = 0.53 + 0.2 * sin(split)
+        for (let i = 0; i <= forkSteps; i++) {
+          const u = i / forkSteps
+          const p = center(origin + u * span)
+          const spread = sign * strength * u * (49 + 22 * sin(split + 4 * u) + 13 * sin(seed - u * 9))
+          fork.push({
+            x: p.x - dy * spread,
+            y: p.y + dx * spread,
+            r: thickness * (j ? 0.16 : 0.25) * (1 - u) ** 1.25,
+            phase: split + u * 9,
+          })
+        }
+        coat(c, fork)
+      }
+      coat(c, points)
+    }
+  }
+}
+
+window.symbiote = symbiote;
+})();
+</script>
+<!--
+  The effect is Symbiote by Vishal Kaithoju (MIT), vendored unchanged in vendor/symbiote.js
+  with its licence in vendor/symbiote.LICENSE. In a project, copy that file next to your
+  scripts and load it as a module:
+    <script type="module">import { symbiote } from "./symbiote.js"; symbiote("#theme");</script>
+  The gallery inlines it, so this demo calls window.symbiote.
+-->
+<style>
+  .c-symb { font-family: var(--font-body); font-size: var(--type-sm); line-height: var(--line-sm); font-weight: var(--weight); color: var(--foreground-secondary); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); }
+  .c-symb__btn { position: relative; display: inline-flex; align-items: center; width: 90px; height: 44px; padding: 0; border: 1px solid var(--input); border-radius: 999px; background: var(--muted); color: var(--foreground); cursor: pointer; }
+  .c-symb__btn::before { content: ""; position: absolute; top: var(--s-1); left: var(--s-1); width: 40px; height: 34px; border-radius: 999px; background: var(--card); box-shadow: 0 1px 3px rgb(0 0 0 / 0.16); }
+  .c-symb__btn[aria-pressed="true"]::before { transform: translateX(40px); }
+  @media (prefers-reduced-motion: no-preference) { .c-symb__btn::before { transition: transform 240ms var(--ease-ui); } }
+  .c-symb__btn svg { position: relative; flex: 1; height: 20px; }
+  .c-symb__btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+</style>
+
+<div class="c-symb">
+  <button class="c-symb__btn" type="button" aria-label="Dark mode" aria-pressed="false">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20.7 13A9 9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"/></svg>
+  </button>
+  <span>Switches this whole page. Click again mid-sweep to reverse it.</span>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-symb:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    if (typeof window.symbiote !== "function") return; // Load vendor/symbiote.js first.
+    // storageKey null in the demo, so it does not remember a choice for the gallery.
+    window.symbiote(root.querySelector(".c-symb__btn"), { storageKey: null });
+  });
+})();
+</script>
+  </div>
+</article>
+
+<article class="g-item" id="testimonial">
+  <header class="g-head">
+    <h3 class="g-h3">Testimonial <code>testimonial</code></h3>
+    <p class="g-use">One real customer quote, large, with the person's name, role and company, and the result they got tied to the product.</p>
+    <p class="g-never"><span>Never for:</span> Invented quotes, a carousel of six anonymous five-star cards, or a generated face.</p>
+    <p class="g-never"><span>States:</span> with photo (user supplied), without photo (name and company only, no initials circle), with result figure, with case study link</p>
+  </header>
+  <div class="g-stage">
+<style>
+  .c-quote { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-6); max-width: 760px; margin: 0; }
+  .c-quote blockquote { margin: 0; font-size: var(--type-lg); line-height: var(--line-lg); text-wrap: pretty; }
+  .c-quote blockquote p { margin: 0; }
+  .c-quote figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-6); }
+  .c-quote__who { display: flex; align-items: center; gap: var(--s-3); }
+  .c-quote__who img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+  .c-quote__name { display: grid; }
+  .c-quote__name span { font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-quote__fact { padding-left: var(--s-6); border-left: 1px solid var(--border); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-quote__fact b { display: block; color: var(--foreground); font-size: var(--type-base); font-weight: var(--weight); font-variant-numeric: tabular-nums; }
+  .c-quote a { color: var(--foreground); font-size: var(--type-sm); text-underline-offset: 3px; }
+  .c-quote a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+</style>
+
+<figure class="c-quote">
+  <blockquote><p>“We used to spend Friday afternoons chasing ferry operators for money. Now the reminders go out on their own and most invoices are paid before I'd have noticed they were late.”</p></blockquote>
+  <figcaption>
+    <span class="c-quote__who"><span class="c-quote__name">Rhea Lind<span>Studio manager, Lind &amp; Moss Wayfinding</span></span></span>
+    <span class="c-quote__fact"><b>18 days</b>average time to pay, down from 31</span>
+    <a href="#case">Read how they set it up</a>
+  </figcaption>
+</figure>
+  </div>
+</article></section>
+</main>
+<script>
+(() => {
+  const b = document.querySelector(".g-theme");
+  b.addEventListener("click", () => {
+    const dark = document.documentElement.toggleAttribute("data-theme");
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+    b.setAttribute("aria-pressed", String(dark));
+    b.textContent = dark ? "Light theme" : "Dark theme";
+  });
+})();
+</script>
+</body>
+</html>

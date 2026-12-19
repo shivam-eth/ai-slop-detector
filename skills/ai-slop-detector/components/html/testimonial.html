@@ -1,0 +1,36 @@
+<!--
+name: testimonial
+title: Testimonial
+group: page
+aliases: testimonials carousel, customer quote, review, case study quote
+use-for: One real customer quote, large, with the person's name, role and company, and the result they got tied to the product.
+content-needed: A real quote the customer approved, their full name, role and company, a photo only if the user supplies one, and a link to the case study if it exists.
+never-use-for: Invented quotes, a carousel of six anonymous five-star cards, or a generated face.
+states: with photo (user supplied), without photo (name and company only, no initials circle), with result figure, with case study link
+a11y: A blockquote with figcaption. The photo has empty alt when the name is beside it.
+replaces: #34, #42, #43, #45, #198, #202
+react: react/Testimonial.tsx
+-->
+<style>
+  .c-quote { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-6); max-width: 760px; margin: 0; }
+  .c-quote blockquote { margin: 0; font-size: var(--type-lg); line-height: var(--line-lg); text-wrap: pretty; }
+  .c-quote blockquote p { margin: 0; }
+  .c-quote figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-6); }
+  .c-quote__who { display: flex; align-items: center; gap: var(--s-3); }
+  .c-quote__who img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+  .c-quote__name { display: grid; }
+  .c-quote__name span { font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-quote__fact { padding-left: var(--s-6); border-left: 1px solid var(--border); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-quote__fact b { display: block; color: var(--foreground); font-size: var(--type-base); font-weight: var(--weight); font-variant-numeric: tabular-nums; }
+  .c-quote a { color: var(--foreground); font-size: var(--type-sm); text-underline-offset: 3px; }
+  .c-quote a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+</style>
+
+<figure class="c-quote">
+  <blockquote><p>“We used to spend Friday afternoons chasing ferry operators for money. Now the reminders go out on their own and most invoices are paid before I'd have noticed they were late.”</p></blockquote>
+  <figcaption>
+    <span class="c-quote__who"><span class="c-quote__name">Rhea Lind<span>Studio manager, Lind &amp; Moss Wayfinding</span></span></span>
+    <span class="c-quote__fact"><b>18 days</b>average time to pay, down from 31</span>
+    <a href="#case">Read how they set it up</a>
+  </figcaption>
+</figure>

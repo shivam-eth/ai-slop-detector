@@ -1,0 +1,147 @@
+<!--
+name: data-table
+title: Data table
+group: data
+aliases: table, grid, list view, records table, sortable table
+use-for: Records people scan, compare, sort and act on: invoices, orders, users, deployments.
+content-needed: The real columns in order of use, real row data including the longest names and largest amounts, the default sort, and the row actions the backend allows.
+never-use-for: Fewer than four rows of two fields (use a list), or a layout grid of cards.
+states: loading (skeleton rows), empty (empty-state), no results, sorted ascending or descending, row selected, row hover, long text truncated with the full value on hover
+a11y: A real table with th scope and aria-sort on the sorted column. Sort controls are buttons. The row menu opens with Enter, moves with arrow keys, Home and End, closes with Escape (focus returns to its button) or Tab, and on a click outside.
+replaces: #130, #131
+requires: status-pill
+react: react/DataTable.tsx
+-->
+<style>
+  .c-table { position: relative; font-family: var(--font-body); font-size: var(--type-sm); line-height: var(--line-sm); font-weight: var(--weight); color: var(--foreground); max-width: 760px; border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); overflow: auto; }
+  .c-table table { width: 100%; border-collapse: collapse; }
+  .c-table th, .c-table td { height: 56px; padding: 0 var(--s-3); border-top: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  .c-table thead th { height: 44px; position: sticky; top: 0; z-index: 1; border-top: 0; background: var(--card); color: var(--muted-foreground); font-weight: var(--weight); }
+  .c-table th:first-child, .c-table td:first-child { padding-left: var(--s-4); }
+  .c-table th:last-child, .c-table td:last-child { padding-right: var(--s-2); }
+  .c-table [data-num] { text-align: right; font-variant-numeric: tabular-nums; }
+  .c-table tbody tr:hover { background: var(--muted); }
+  .c-table__sort { display: inline-flex; align-items: center; gap: var(--s-1); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .c-table__sort:focus-visible, .c-table__menu-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--corner-sm); }
+  .c-table th[data-num] .c-table__sort { flex-direction: row-reverse; }
+  .c-table__sort svg { opacity: 0; transition: transform var(--dur-1) var(--ease-ui); }
+  .c-table th[aria-sort] .c-table__sort { color: var(--foreground); }
+  .c-table th[aria-sort] .c-table__sort svg { opacity: 1; }
+  .c-table th[aria-sort="ascending"] .c-table__sort svg { transform: rotate(180deg); }
+  .c-table__name { display: block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; color: var(--foreground); font-size: var(--type-sm); }
+  .c-table__sub { color: var(--muted-foreground); }
+  .c-table__menu { position: relative; width: 40px; }
+  .c-table__menu-btn { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--corner-sm); background: none; color: var(--muted-foreground); cursor: pointer; }
+  .c-table__menu-btn:hover { background: var(--background); color: var(--foreground); }
+  .c-table__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .c-table__pop { position: absolute; right: var(--s-2); top: 40px; z-index: 5; display: grid; min-width: 160px; padding: var(--s-1); border: 1px solid var(--border); border-radius: var(--corner); background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); }
+  .c-table__pop[hidden] { display: none; }
+  .c-table__pop button { height: 32px; padding: 0 var(--s-2); border: 0; border-radius: var(--corner-sm); background: none; color: var(--foreground); font: inherit; text-align: left; cursor: pointer; }
+  .c-table__pop button:hover, .c-table__pop button:focus-visible { background: var(--muted); outline: none; }
+  .c-table__pop [data-danger] { color: var(--destructive); }
+</style>
+
+<div class="c-table">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col"><button class="c-table__sort" type="button" data-key="customer">Customer<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></th>
+        <th scope="col">Status</th>
+        <th scope="col" aria-sort="ascending"><button class="c-table__sort" type="button" data-key="due">Due<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></th>
+        <th scope="col" data-num><button class="c-table__sort" type="button" data-key="amount">Amount<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></th>
+        <th scope="col"><span class="c-table__sr">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr data-customer="Harbourline Ferries" data-due="2026-12-04" data-amount="1240">
+        <td><span class="c-table__name">Harbourline Ferries</span><span class="c-table__sub">INV-2041</span></td>
+        <td><span class="c-pill" data-tone="negative">Overdue 14 days</span></td>
+        <td>4 Dec 2026</td><td data-num>€1,240.00</td>
+        <td class="c-table__menu"><button class="c-table__menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for INV-2041"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></td>
+      </tr>
+      <tr data-customer="Tidewater Kilns and Studio Pottery Cooperative" data-due="2026-12-21" data-amount="386.5">
+        <td><span class="c-table__name" title="Tidewater Kilns and Studio Pottery Cooperative">Tidewater Kilns and Studio Pottery Cooperative</span><span class="c-table__sub">INV-2042</span></td>
+        <td><span class="c-pill" data-tone="warning">Due in 3 days</span></td>
+        <td>21 Dec 2026</td><td data-num>€386.50</td>
+        <td class="c-table__menu"><button class="c-table__menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for INV-2042"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></td>
+      </tr>
+      <tr data-customer="North Ward Rota" data-due="2027-01-15" data-amount="12915">
+        <td><span class="c-table__name">North Ward Rota</span><span class="c-table__sub">INV-2043</span></td>
+        <td><span class="c-pill">Draft</span></td>
+        <td>15 Jan 2027</td><td data-num>€12,915.00</td>
+        <td class="c-table__menu"><button class="c-table__menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for INV-2043"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></td>
+      </tr>
+      <tr data-customer="Saltmarsh Bakery" data-due="2026-11-30" data-amount="74.2">
+        <td><span class="c-table__name">Saltmarsh Bakery</span><span class="c-table__sub">INV-2039</span></td>
+        <td><span class="c-pill" data-tone="positive">Paid</span></td>
+        <td>30 Nov 2026</td><td data-num>€74.20</td>
+        <td class="c-table__menu"><button class="c-table__menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for INV-2039"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="c-table__pop" role="menu" hidden>
+    <button type="button" role="menuitem" tabindex="-1">Open</button>
+    <button type="button" role="menuitem" tabindex="-1">Send reminder</button>
+    <button type="button" role="menuitem" tabindex="-1">Download PDF</button>
+    <button type="button" role="menuitem" tabindex="-1" data-danger>Void invoice</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-table:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const tbody = root.querySelector("tbody");
+    root.querySelectorAll(".c-table__sort").forEach((btn) => btn.addEventListener("click", () => {
+      const th = btn.closest("th");
+      const dir = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
+      root.querySelectorAll("th[aria-sort]").forEach((t) => t.removeAttribute("aria-sort"));
+      th.setAttribute("aria-sort", dir);
+      const key = btn.dataset.key;
+      const rows = [...tbody.rows].sort((a, b) => {
+        const x = a.dataset[key], y = b.dataset[key];
+        const c = key === "amount" ? x - y : x.localeCompare(y);
+        return dir === "ascending" ? c : -c;
+      });
+      tbody.append(...rows);
+    }));
+    const pop = root.querySelector(".c-table__pop");
+    const items = [...pop.querySelectorAll("button")];
+    let owner = null;
+    const close = (refocus = true) => {
+      if (!owner) return;
+      pop.hidden = true;
+      owner.setAttribute("aria-expanded", "false");
+      if (refocus) owner.focus();
+      owner = null;
+    };
+    root.querySelectorAll(".c-table__menu-btn").forEach((btn) => btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (owner === btn) return close();
+      if (owner) owner.setAttribute("aria-expanded", "false");
+      owner = btn;
+      btn.setAttribute("aria-expanded", "true");
+      pop.setAttribute("aria-label", btn.getAttribute("aria-label"));
+      // Anchor under the button, right edges aligned, inside the table's scroll box.
+      const r = btn.getBoundingClientRect(), base = root.getBoundingClientRect();
+      pop.hidden = false;
+      const top = r.bottom - base.top + root.scrollTop + 4;
+      const fitsBelow = r.bottom + pop.offsetHeight + 8 < Math.min(innerHeight, base.bottom) || r.top - pop.offsetHeight - 8 < base.top;
+      pop.style.top = `${fitsBelow ? top : r.top - base.top + root.scrollTop - pop.offsetHeight - 4}px`;
+      pop.style.right = `${base.right - r.right - root.scrollLeft}px`;
+      items[0].focus();
+    }));
+    pop.addEventListener("keydown", (e) => {
+      const i = items.indexOf(document.activeElement);
+      const k = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+      if (e.key === "Escape" || e.key === "Tab") { if (e.key === "Escape") e.preventDefault(); close(e.key === "Escape"); return; }
+      if (k === undefined) return;
+      e.preventDefault();
+      items[(k + items.length) % items.length].focus();
+    });
+    pop.addEventListener("focusout", (e) => { if (!pop.contains(e.relatedTarget) && e.relatedTarget !== owner) close(false); });
+    pop.addEventListener("click", () => close());
+    document.addEventListener("click", (e) => { if (!pop.contains(e.target)) close(false); });
+  });
+})();
+</script>

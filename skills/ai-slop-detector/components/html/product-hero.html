@@ -1,0 +1,63 @@
+<!--
+name: product-hero
+title: Product hero
+group: page
+aliases: hero, hero section, above the fold, landing hero, header section
+use-for: The first screen of a landing page: what the product does, for whom, one action, and the product itself in view. Centered or split, as the direction or the user prefers.
+content-needed: The product sentence (two lines or fewer), one supporting line with a fact a picture can't show, the one action and where it leads, and a real view of the product (coded screen, demo, or the user's own screenshot).
+never-use-for: A badge pile, a tilted fake dashboard, stock people the user did not supply, or two equal buttons competing.
+states: centered layout, split layout, phone width (view under the copy), reduced motion (static view)
+a11y: One h1. The product view is a figure with a caption or a real accessible structure, not an image of text. The action is a link styled as a button when it navigates.
+replaces: #8, #18, #19, #43, #198
+react: react/ProductHero.tsx
+-->
+<style>
+  .c-hero { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-12); align-items: center; padding: var(--s-16) var(--s-6); background: var(--background); }
+  .c-hero[data-layout="split"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .c-hero[data-layout="centered"] { justify-items: center; text-align: center; }
+  .c-hero__copy { display: grid; gap: var(--s-5); max-width: 560px; }
+  .c-hero[data-layout="centered"] .c-hero__copy { justify-items: center; }
+  .c-hero__h1 { margin: 0; font-size: var(--display); line-height: 1.04; letter-spacing: -0.025em; font-weight: var(--weight-strong); text-wrap: balance; }
+  .c-hero__lead { margin: 0; font-size: var(--type-lg); line-height: var(--line-lg); color: var(--foreground-secondary); max-width: 44ch; text-wrap: pretty; }
+  .c-hero__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); }
+  .c-hero__cta { display: inline-flex; align-items: center; height: 44px; padding: 0 var(--s-5); border-radius: var(--corner); background: var(--primary); color: var(--primary-foreground); text-decoration: none; transition: transform var(--dur-1) var(--ease-ui); }
+  .c-hero__cta:active { transform: scale(0.97); }
+  .c-hero__link { color: var(--foreground); text-underline-offset: 4px; }
+  .c-hero__cta:focus-visible, .c-hero__link:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  .c-hero__note { font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-hero__view { margin: 0; width: 100%; max-width: 720px; border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); box-shadow: 0 24px 48px rgb(0 0 0 / 0.08); overflow: hidden; text-align: left; }
+  .c-hero__bar { display: flex; justify-content: space-between; align-items: center; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border); font-size: var(--type-sm); color: var(--muted-foreground); }
+  .c-hero__inv { display: grid; gap: var(--s-4); padding: var(--s-5); }
+  .c-hero__inv-head { display: flex; justify-content: space-between; gap: var(--s-4); }
+  .c-hero__inv-head b { display: block; font-weight: var(--weight); }
+  .c-hero__inv-head span { font-size: var(--type-sm); color: var(--foreground-secondary); }
+  .c-hero__lines { display: grid; font-size: var(--type-sm); line-height: var(--line-sm); }
+  .c-hero__lines div { display: grid; grid-template-columns: 1fr auto; gap: var(--s-3); padding: var(--s-2) 0; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  .c-hero__lines div:last-child { font-size: var(--type-base); }
+  .c-hero__paid { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--corner); background: var(--muted); font-size: var(--type-sm); }
+  @media (max-width: 860px) { .c-hero[data-layout="split"] { grid-template-columns: 1fr; } .c-hero { padding: var(--s-12) var(--s-4); gap: var(--s-8); } .c-hero__h1 { font-size: 36px; } }
+</style>
+
+<section class="c-hero" data-layout="split" data-moment>
+  <div class="c-hero__copy">
+    <h1 class="c-hero__h1">Invoices that get paid</h1>
+    <p class="c-hero__lead">Fennel sends the reminder, takes the card payment and marks the invoice paid, so you stop checking who owes what.</p>
+    <div class="c-hero__acts">
+      <a class="c-hero__cta" href="#start">Send your first invoice</a>
+      <a class="c-hero__link" href="#demo">See a reminder</a>
+    </div>
+    <span class="c-hero__note">Free for 5 invoices a month. No card needed.</span>
+  </div>
+  <figure class="c-hero__view" aria-label="An invoice in Fennel, paid by card after one reminder">
+    <div class="c-hero__bar"><span>INV-2036</span><span class="c-pill" data-tone="positive">Paid</span></div>
+    <div class="c-hero__inv">
+      <div class="c-hero__inv-head"><div><b>Lantern Row Books</b><span>Due 1 Dec 2026</span></div><div style="text-align:right"><b>€860.00</b><span>Net 30</span></div></div>
+      <div class="c-hero__lines">
+        <div><span>Shop signage, 3 painted panels</span><span>€620.00</span></div>
+        <div><span>Window lettering</span><span>€240.00</span></div>
+        <div><span>Total</span><span>€860.00</span></div>
+      </div>
+      <div class="c-hero__paid"><span>Reminder sent Tue 15 Dec at 09:00. Paid by card the same day at 11:42.</span></div>
+    </div>
+  </figure>
+</section>

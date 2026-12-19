@@ -1,0 +1,112 @@
+<!--
+name: agent-steps
+title: Agent steps
+group: ai
+aliases: spinner, thinking spinner, loading indicator for ai, thinking indicator, agent progress, tool calls, task progress, reasoning steps, run log
+use-for: An agent or long AI task at work: each step it takes, what it touched, how long it took, with a way to stop it. Replaces a bare "Thinking...".
+content-needed: The real step names from the agent's tool calls, in a running form and a done form ("Read 3 invoices", "Searched the CRM for Harbourline"), their inputs and outputs, and timings.
+never-use-for: A one-second reply (show nothing, then the answer), or invented steps that do not match what the system does.
+states: pending, running (present-tense label, elapsed time ticking), done (past-tense label), failed with reason, stopped by the person, waiting for approval
+a11y: An ordered list; each step's state is in its label, not only its icon. Details open with a disclosure button. Progress is announced politely, one line per finished step.
+replaces: #159, #160, #168
+react: react/AgentSteps.tsx
+-->
+<style>
+  .c-steps { font-family: var(--font-body); font-size: var(--type-sm); line-height: var(--line-sm); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-3); max-width: 560px; padding: var(--s-4); border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); }
+  .c-steps__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  .c-steps__title { margin: 0; font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); }
+  .c-steps__stop[aria-disabled="true"] { color: var(--muted-foreground); cursor: default; }
+  .c-steps li[data-state="stopped"] .c-steps__name { color: var(--muted-foreground); }
+  .c-steps__stop { height: 28px; padding: 0 var(--s-3); border: 1px solid var(--input); border-radius: var(--corner-sm); background: var(--card); color: var(--foreground); font: inherit; cursor: pointer; }
+  .c-steps__stop:focus-visible, .c-steps__toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+  .c-steps li { display: grid; grid-template-columns: 20px 1fr auto; gap: var(--s-2); align-items: start; }
+  .c-steps__icon { width: 20px; height: 20px; display: grid; place-items: center; color: var(--muted-foreground); }
+  .c-steps li[data-state="done"] .c-steps__icon { color: var(--success); }
+  .c-steps li[data-state="failed"] .c-steps__icon { color: var(--destructive); }
+  .c-steps li[data-state="pending"] .c-steps__name { color: var(--muted-foreground); }
+  .c-steps__spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: c-steps-spin 700ms linear infinite; }
+  @keyframes c-steps-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .c-steps__spin { animation: none; border-right-color: currentColor; opacity: 0.5; } }
+  .c-steps__time { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .c-steps__toggle { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .c-steps__detail { grid-column: 2 / 4; margin: var(--s-1) 0 var(--s-2); padding: var(--s-2) var(--s-3); border-radius: var(--corner-sm); background: var(--muted); color: var(--foreground-secondary); font-family: var(--font-code); font-size: var(--type-sm); white-space: pre-wrap; }
+  .c-steps__detail[hidden] { display: none; }
+  .c-steps__live { margin: 0; min-height: var(--line-sm); color: var(--foreground-secondary); }
+</style>
+
+<section class="c-steps" aria-labelledby="c-steps-t">
+  <div class="c-steps__head">
+    <p class="c-steps__title" id="c-steps-t">Preparing payment reminders</p>
+    <button class="c-steps__stop" type="button">Stop</button>
+  </div>
+  <ol></ol>
+  <p class="c-steps__live" role="status" aria-live="polite"></p>
+</section>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-steps:not([data-ready])").forEach((root, n) => {
+    root.dataset.ready = "";
+    // Replace with the agent's real step stream. Each step has a running and a done label.
+    const steps = [
+      { doing: "Finding invoices overdue or due this week", done: "Found 2 invoices overdue or due this week", detail: "invoices.list(due_before=\"2026-12-25\", status=\"open\") → 2 results", ms: 900 },
+      { doing: "Reading payment history for 2 customers", done: "Read payment history for 2 customers", detail: "Harbourline Ferries: paid late twice in 2026\nTidewater Kilns: always paid on time", ms: 1600 },
+      { doing: "Drafting 2 reminder emails", done: "Drafted 2 reminder emails", detail: "Tone set by history: firm for Harbourline, a friendly heads-up for Tidewater", ms: 2200 },
+      { doing: "Waiting for your approval to send", done: "Approved", detail: "Nothing is sent until you approve.", ms: 0 },
+    ];
+    const ol = root.querySelector("ol");
+    const live = root.querySelector(".c-steps__live");
+    const stop = root.querySelector(".c-steps__stop");
+    const icons = { pending: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>', running: '<span class="c-steps__spin" aria-hidden="true"></span>', done: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', failed: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', stopped: '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>' };
+    const words = { pending: "not started", running: "in progress", done: "done", failed: "failed", stopped: "stopped" };
+    let rows, stopped, tick, timer;
+    const set = (li, i, state) => {
+      li.dataset.state = state;
+      li.querySelector(".c-steps__icon").innerHTML = icons[state];
+      li.querySelector(".c-steps__name").textContent = state === "done" ? steps[i].done : steps[i].doing;
+      li.querySelector(".c-steps__sr").textContent = `, ${words[state]}`;
+    };
+    const build = () => {
+      ol.innerHTML = "";
+      stopped = false;
+      stop.textContent = "Stop";
+      stop.removeAttribute("aria-disabled");
+      live.textContent = "";
+      rows = steps.map((st, i) => {
+        const li = document.createElement("li");
+        const id = `c-steps-${n}-${i}`;
+        li.innerHTML = `<span class="c-steps__icon"></span><button class="c-steps__toggle" type="button" aria-expanded="false" aria-controls="${id}"><span class="c-steps__name"></span><span class="c-steps__sr" style="position:absolute;width:1px;height:1px;overflow:hidden"></span></button><span class="c-steps__time"></span><div class="c-steps__detail" id="${id}" hidden></div>`;
+        li.querySelector(".c-steps__detail").textContent = st.detail;
+        const btn = li.querySelector("button"), det = li.querySelector(".c-steps__detail");
+        btn.addEventListener("click", () => { det.hidden = !det.hidden; btn.setAttribute("aria-expanded", String(!det.hidden)); });
+        ol.append(li);
+        set(li, i, "pending");
+        return li;
+      });
+      run(0);
+    };
+    const run = (i) => {
+      if (stopped || i >= rows.length) return;
+      const li = rows[i], st = steps[i], t0 = Date.now(), time = li.querySelector(".c-steps__time");
+      set(li, i, "running");
+      if (!st.ms) { live.textContent = "Nothing is sent until you approve."; stop.textContent = "Cancel"; return; }
+      tick = setInterval(() => (time.textContent = `${((Date.now() - t0) / 1000).toFixed(1)}s`), 100);
+      timer = setTimeout(() => { clearInterval(tick); time.textContent = `${(st.ms / 1000).toFixed(1)}s`; set(li, i, "done"); live.textContent = `${st.done}.`; run(i + 1); }, st.ms);
+    };
+    // aria-disabled keeps the button focusable, so focus never drops to the page.
+    stop.addEventListener("click", () => {
+      if (stop.dataset.mode === "replay") { delete stop.dataset.mode; build(); return; }
+      if (stopped) return;
+      stopped = true;
+      clearInterval(tick); clearTimeout(timer);
+      rows.forEach((r, i) => { if (r.dataset.state === "running") set(r, i, "stopped"); });
+      live.textContent = "Stopped. Nothing was sent.";
+      stop.textContent = "Start over";
+      stop.dataset.mode = "replay";
+    });
+    // The demo starts when it scrolls into view, so it can be watched.
+    new IntersectionObserver((entries, obs) => { if (entries[0].isIntersecting) { obs.disconnect(); build(); } }, { threshold: 0.5 }).observe(root);
+  });
+})();
+</script>

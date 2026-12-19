@@ -1,0 +1,40 @@
+<!--
+name: site-footer
+title: Site footer
+group: page
+aliases: footer columns, footer, page footer, bottom nav
+use-for: The end of a site, sized to the links that really exist: the name, a handful of links, legal, and a way to reach a person.
+content-needed: The real pages, the legal entity name and links, the support or contact address, and the status page if there is one.
+never-use-for: Four columns of invented links, a newsletter field nobody asked for, or social icons for accounts that do not exist.
+states: one row (up to about eight links), two groups (product and company) when there are more, phone width (wraps)
+a11y: A footer landmark with a labelled nav. Link text says where it goes. The year is real text.
+replaces: #38
+react: react/SiteFooter.tsx
+-->
+<style>
+  .c-foot { font-family: var(--font-body); font-size: var(--type-sm); line-height: var(--line-sm); font-weight: var(--weight); color: var(--foreground-secondary); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4) var(--s-8); max-width: 1040px; padding: var(--s-8) 0; border-top: 1px solid var(--border); }
+  .c-foot__name { color: var(--foreground); font-size: var(--type-base); }
+  .c-foot nav ul { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); margin: 0; padding: 0; list-style: none; }
+  .c-foot a { color: inherit; text-decoration: none; }
+  .c-foot a:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+  .c-foot a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--corner-sm); }
+  .c-foot__legal { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); color: var(--muted-foreground); }
+</style>
+
+<footer class="c-foot">
+  <span class="c-foot__name">Fennel</span>
+  <nav aria-label="Footer">
+    <ul>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#docs">Help centre</a></li>
+      <li><a href="#status">Status</a></li>
+      <li><a href="#changelog">Changelog</a></li>
+      <li><a href="mailto:help@fennelstudio.com">help@fennelstudio.com</a></li>
+    </ul>
+  </nav>
+  <div class="c-foot__legal">
+    <span>© 2026 Fennel Studio Ltd, Dublin</span>
+    <a href="#terms">Terms</a>
+    <a href="#privacy">Privacy</a>
+  </div>
+</footer>

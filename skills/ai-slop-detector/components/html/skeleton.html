@@ -1,0 +1,35 @@
+<!--
+name: skeleton
+title: Skeleton loader
+group: inputs
+aliases: shimmer, placeholder loader, loading placeholder, shimmer, content loader, loading state
+use-for: A list, table, card or panel whose layout is known while its data loads, so the real content lands in the same place with no jump.
+content-needed: The real layout it stands in for: the number of rows that usually load and the widths of their columns.
+never-use-for: Loads under 300ms (show nothing), actions in progress (use the stateful button), or unknown layouts (use a short status line).
+states: waiting (after a 300ms delay), loaded (replaced in place), failed (replaced by an inline error with Retry)
+a11y: The container sets aria-busy and a hidden "Loading invoices" label; the shapes are hidden from screen readers. Reduced motion stops the pulse.
+replaces: #139, #195
+react: react/Skeleton.tsx
+-->
+<style>
+  .c-skel { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); max-width: 560px; border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); }
+  .c-skel__row { display: grid; grid-template-columns: 32px 1fr 88px; align-items: center; gap: var(--s-3); min-height: 56px; padding: 0 var(--s-4); border-top: 1px solid var(--border); }
+  .c-skel__row:first-child { border-top: 0; }
+  .c-skel__bone { height: 12px; border-radius: var(--corner-sm); background: color-mix(in srgb, var(--foreground) 10%, transparent); animation: c-skel-pulse 1.6s ease-in-out infinite; }
+  .c-skel__bone--dot { width: 32px; height: 32px; border-radius: 50%; }
+  .c-skel__lines { display: grid; gap: var(--s-2); }
+  .c-skel__row:nth-child(2) .c-skel__bone { animation-delay: 120ms; }
+  .c-skel__row:nth-child(3) .c-skel__bone { animation-delay: 240ms; }
+  @keyframes c-skel-pulse { 50% { opacity: 0.5; } }
+  @media (prefers-reduced-motion: reduce) { .c-skel__bone { animation: none; } }
+  .c-skel__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+
+<div class="c-skel" aria-busy="true">
+  <span class="c-skel__sr">Loading invoices</span>
+  <div aria-hidden="true">
+    <div class="c-skel__row"><span class="c-skel__bone c-skel__bone--dot"></span><span class="c-skel__lines"><span class="c-skel__bone" style="width: 60%"></span><span class="c-skel__bone" style="width: 35%"></span></span><span class="c-skel__bone"></span></div>
+    <div class="c-skel__row"><span class="c-skel__bone c-skel__bone--dot"></span><span class="c-skel__lines"><span class="c-skel__bone" style="width: 48%"></span><span class="c-skel__bone" style="width: 28%"></span></span><span class="c-skel__bone"></span></div>
+    <div class="c-skel__row"><span class="c-skel__bone c-skel__bone--dot"></span><span class="c-skel__lines"><span class="c-skel__bone" style="width: 70%"></span><span class="c-skel__bone" style="width: 40%"></span></span><span class="c-skel__bone"></span></div>
+  </div>
+</div>

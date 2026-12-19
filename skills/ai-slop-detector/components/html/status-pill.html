@@ -1,0 +1,33 @@
+<!--
+name: status-pill
+title: Status pill
+group: data
+aliases: status badge, status, state tag
+use-for: The state of a row or object (paid, overdue, failed, running), read at a glance in tables and headers.
+content-needed: The real status values from the backend and what each means. Keep to five or fewer colors per product.
+never-use-for: Decoration ("New", "AI", "Beta" sprinkled everywhere), counts, or anything clickable (use a button or filter chip).
+states: neutral, positive, warning, negative, running (pulsing dot, stops under reduced motion)
+a11y: The word carries the meaning; the color and dot only repeat it. Contrast of text on its tint stays at 4.5:1.
+replaces: #119, #146
+react: react/StatusPill.tsx
+-->
+<style>
+  .c-pill-demo { font-family: var(--font-body); display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .c-pill { --c: var(--muted-foreground); display: inline-flex; align-items: center; gap: var(--s-2); height: 24px; padding: 0 var(--s-2); border-radius: 999px; background: color-mix(in srgb, var(--c) 12%, transparent); color: color-mix(in srgb, var(--c) 80%, var(--foreground)); font-family: var(--font-body); font-size: var(--type-sm); line-height: var(--line-sm); font-weight: var(--weight); white-space: nowrap; }
+  .c-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+  .c-pill[data-tone="positive"] { --c: var(--success); }
+  .c-pill[data-tone="warning"] { --c: var(--warning); }
+  .c-pill[data-tone="negative"] { --c: var(--destructive); }
+  .c-pill[data-tone="running"] { --c: var(--foreground-secondary); }
+  .c-pill[data-tone="running"]::before { animation: c-pill-pulse 1.4s ease-in-out infinite; }
+  @keyframes c-pill-pulse { 50% { opacity: 0.3; } }
+  @media (prefers-reduced-motion: reduce) { .c-pill::before { animation: none !important; } }
+</style>
+
+<div class="c-pill-demo">
+  <span class="c-pill">Draft</span>
+  <span class="c-pill" data-tone="running">Sending</span>
+  <span class="c-pill" data-tone="positive">Paid</span>
+  <span class="c-pill" data-tone="warning">Due in 3 days</span>
+  <span class="c-pill" data-tone="negative">Overdue 14 days</span>
+</div>

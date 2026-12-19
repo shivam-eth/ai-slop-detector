@@ -1,0 +1,65 @@
+<!--
+name: kpi-strip
+title: KPI strip
+group: data
+aliases: sparkline card, metrics row, kpi tile, stat card, metric card, kpi card, number tile, stats row
+use-for: The few figures a screen exists to report, at the head of the panel they explain. One number and one short label per tile; the change, period and definition sit in a detail on hover, focus or tap.
+content-needed: Real figures with their unit, the comparison period, the change computed from the data, and a one-line definition of each metric.
+never-use-for: Decoration on a landing page, figures nobody acts on, or a sparkline and sentence crammed into each tile. In static output (decks, PDFs) put the detail in a caption under the strip.
+states: default, detail open (hover, focus, tap), loading (skeleton figure), no data ("No data for this period"), negative change
+a11y: Each tile is focusable, Escape hides its detail, and the detail is tied with aria-describedby, so keyboard and screen-reader users get the same detail. Change is shown with a sign and words, not color alone.
+replaces: #115, #116, #140, #191
+react: react/KpiStrip.tsx
+-->
+<style>
+  .c-kpi { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); max-width: 720px; border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); }
+  .c-kpi__tile { position: relative; display: grid; gap: var(--s-1); padding: var(--s-4) var(--s-5); border-left: 1px solid var(--border); outline: none; cursor: default; }
+  .c-kpi__tile:first-child { border-left: 0; }
+  .c-kpi__tile:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); border-radius: var(--corner-lg); }
+  .c-kpi__value { font-size: var(--type-lg); line-height: var(--line-lg); font-variant-numeric: tabular-nums; }
+  .c-kpi__label { font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-kpi__detail { position: absolute; z-index: 10; top: calc(100% + var(--s-2)); left: var(--s-3); width: max-content; max-width: 240px; padding: var(--s-2) var(--s-3); border-radius: var(--corner); background: var(--foreground); color: var(--background); font-size: var(--type-sm); line-height: var(--line-sm); opacity: 0; transform: translateY(calc(var(--s-1) * -1)); pointer-events: none; transition: opacity var(--dur-1) var(--ease-ui), transform var(--dur-1) var(--ease-ui); }
+  .c-kpi__tile:hover .c-kpi__detail, .c-kpi__tile:focus-visible .c-kpi__detail, .c-kpi__tile[data-open] .c-kpi__detail { opacity: 1; transform: none; }
+  .c-kpi__tile[data-hide] .c-kpi__detail { opacity: 0; }
+  .c-kpi__detail b { font-weight: var(--weight-strong); }
+  @media (max-width: 520px) { .c-kpi__tile { border-left: 0; border-top: 1px solid var(--border); } .c-kpi__tile:first-child { border-top: 0; } }
+</style>
+
+<div class="c-kpi" role="list" aria-label="December invoices">
+  <div class="c-kpi__tile" role="listitem" tabindex="0" aria-describedby="c-kpi-d1">
+    <span class="c-kpi__value">€48,210</span>
+    <span class="c-kpi__label">Collected</span>
+    <span class="c-kpi__detail" id="c-kpi-d1" role="tooltip"><b>Up 12.4%</b> on November (€42,890). Paid invoices only, by payment date.</span>
+  </div>
+  <div class="c-kpi__tile" role="listitem" tabindex="0" aria-describedby="c-kpi-d2">
+    <span class="c-kpi__value">€9,640</span>
+    <span class="c-kpi__label">Overdue</span>
+    <span class="c-kpi__detail" id="c-kpi-d2" role="tooltip"><b>Down 3.1%</b> on November (€9,950). Unpaid 1+ day past the due date.</span>
+  </div>
+  <div class="c-kpi__tile" role="listitem" tabindex="0" aria-describedby="c-kpi-d3">
+    <span class="c-kpi__value">18 days</span>
+    <span class="c-kpi__label">Average time to pay</span>
+    <span class="c-kpi__detail" id="c-kpi-d3" role="tooltip"><b>2 days faster</b> than November. From sent to paid, across 64 invoices.</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Tap toggles the detail on touch screens; hover and focus are handled in CSS.
+  document.querySelectorAll(".c-kpi:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    root.querySelectorAll(".c-kpi__tile").forEach((t) => {
+      t.addEventListener("click", () => {
+        const open = t.hasAttribute("data-open");
+        root.querySelectorAll("[data-open]").forEach((o) => o.removeAttribute("data-open"));
+        if (!open) t.setAttribute("data-open", "");
+      });
+      // Escape hides the detail without moving focus (WCAG 1.4.13).
+      t.addEventListener("keydown", (e) => { if (e.key === "Escape") { t.setAttribute("data-hide", ""); t.removeAttribute("data-open"); } });
+      const reset = () => t.removeAttribute("data-hide");
+      t.addEventListener("blur", reset);
+      t.addEventListener("mouseleave", reset);
+    });
+  });
+})();
+</script>

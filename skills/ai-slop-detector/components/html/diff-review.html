@@ -1,0 +1,89 @@
+<!--
+name: diff-review
+title: Diff review
+group: ai
+aliases: code diff, suggested edit, ai edit review, track changes, accept reject
+use-for: An AI or teammate proposes changes to code, a document or settings, and the person accepts or rejects each change before it lands.
+content-needed: The real before and after, the file or document name, line numbers, and the reason for each change in one line.
+never-use-for: Applying edits silently and showing a summary afterwards, or a "Changes made!" message with no diff.
+states: pending per hunk, accepted, rejected (struck through), all reviewed (apply button live), applied, conflict (the file changed since the suggestion: show it and ask for a fresh diff)
+a11y: Added and removed lines carry + and - markers and screen-reader words, not only green and red. Each hunk's buttons name the hunk. The resolved count is announced.
+replaces: #162
+react: react/DiffReview.tsx
+-->
+<style>
+  .c-diff { font-family: var(--font-body); font-size: var(--type-sm); line-height: var(--line-sm); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-3); max-width: 720px; }
+  .c-diff__file { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
+  .c-diff__path { font-family: var(--font-code); font-size: var(--type-sm); }
+  .c-diff__count { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .c-diff__hunk { border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); overflow: hidden; transition: opacity var(--dur-2) var(--ease-ui); }
+  .c-diff__hunk[data-state="rejected"] .c-diff__code { text-decoration: line-through; text-decoration-color: var(--muted-foreground); }
+  .c-diff__hunk[data-state="rejected"] .c-diff__line[data-t="add"] { background: var(--muted); }
+  .c-diff__why { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--border); color: var(--foreground-secondary); }
+  .c-diff__code { margin: 0; overflow-x: auto; font-family: var(--font-code); font-size: var(--type-sm); line-height: var(--line-sm); }
+  .c-diff__line { display: grid; grid-template-columns: 40px 20px 1fr; padding-right: var(--s-3); white-space: pre; }
+  .c-diff__ln { padding-right: var(--s-2); text-align: right; color: var(--muted-foreground); user-select: none; }
+  .c-diff__sign { color: var(--muted-foreground); user-select: none; }
+  .c-diff__line[data-t="add"] { background: color-mix(in srgb, var(--success) 12%, transparent); }
+  .c-diff__line[data-t="del"] { background: color-mix(in srgb, var(--destructive) 12%, transparent); }
+  .c-diff__line[data-t] .c-diff__ln { color: var(--foreground-secondary); }
+  .c-diff__btn[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
+  .c-diff__line[data-t="add"] .c-diff__sign { color: var(--success); }
+  .c-diff__line[data-t="del"] .c-diff__sign { color: var(--destructive); }
+  .c-diff__acts { display: flex; gap: var(--s-1); flex: none; }
+  .c-diff__btn { height: 28px; padding: 0 var(--s-3); border: 1px solid var(--input); border-radius: var(--corner-sm); background: var(--card); color: var(--foreground); font: inherit; cursor: pointer; }
+  .c-diff__btn[aria-pressed="true"] { border-color: var(--foreground); background: var(--foreground); color: var(--background); }
+  .c-diff__btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-diff__apply { justify-self: start; height: var(--control); padding: 0 var(--s-4); border: 0; border-radius: var(--corner); background: var(--primary); color: var(--primary-foreground); font: inherit; font-size: var(--type-base); cursor: pointer; }
+  .c-diff__apply[aria-disabled="true"] { border: 1px solid var(--input); background: transparent; color: var(--muted-foreground); cursor: not-allowed; }
+  @media (max-width: 480px) { .c-diff__why { flex-direction: column; align-items: flex-start; } }
+  .c-diff__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+
+<section class="c-diff" aria-label="Suggested changes">
+  <div class="c-diff__file"><span class="c-diff__path">src/billing/late-fee.ts</span><span class="c-diff__count" aria-live="polite"></span></div>
+
+  <div class="c-diff__hunk" data-name="grace period">
+    <div class="c-diff__why"><span>Terms say fees start 30 days after the due date, not 14.</span><span class="c-diff__acts"><button class="c-diff__btn" type="button" data-v="accepted" aria-pressed="false">Accept</button><button class="c-diff__btn" type="button" data-v="rejected" aria-pressed="false">Reject</button></span></div>
+    <pre class="c-diff__code"><div class="c-diff__line"><span class="c-diff__ln">11</span><span class="c-diff__sign"> </span><span>export function lateFee(inv: Invoice, today: Date) {</span></div><div class="c-diff__line" data-t="del"><span class="c-diff__ln">12</span><span class="c-diff__sign">-<span class="c-diff__sr">removed</span></span><span>  const graceDays = 14;</span></div><div class="c-diff__line" data-t="add"><span class="c-diff__ln">12</span><span class="c-diff__sign">+<span class="c-diff__sr">added</span></span><span>  const graceDays = 30;</span></div><div class="c-diff__line"><span class="c-diff__ln">13</span><span class="c-diff__sign"> </span><span>  const late = daysBetween(inv.dueDate, today) - graceDays;</span></div></pre>
+  </div>
+
+  <div class="c-diff__hunk" data-name="monthly rate">
+    <div class="c-diff__why"><span>The rate is 1.5% a month; the code applied it per day.</span><span class="c-diff__acts"><button class="c-diff__btn" type="button" data-v="accepted" aria-pressed="false">Accept</button><button class="c-diff__btn" type="button" data-v="rejected" aria-pressed="false">Reject</button></span></div>
+    <pre class="c-diff__code"><div class="c-diff__line"><span class="c-diff__ln">14</span><span class="c-diff__sign"> </span><span>  if (late &lt;= 0) return 0;</span></div><div class="c-diff__line" data-t="del"><span class="c-diff__ln">15</span><span class="c-diff__sign">-<span class="c-diff__sr">removed</span></span><span>  return inv.balance * 0.015 * late;</span></div><div class="c-diff__line" data-t="add"><span class="c-diff__ln">15</span><span class="c-diff__sign">+<span class="c-diff__sr">added</span></span><span>  return inv.balance * 0.015 * Math.ceil(late / 30);</span></div></pre>
+  </div>
+
+  <button class="c-diff__apply" type="button" aria-disabled="true">Apply accepted changes</button>
+</section>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-diff:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const hunks = [...root.querySelectorAll(".c-diff__hunk")];
+    const count = root.querySelector(".c-diff__count");
+    const apply = root.querySelector(".c-diff__apply");
+    const sync = () => {
+      const done = hunks.filter((h) => h.dataset.state).length;
+      const ok = hunks.filter((h) => h.dataset.state === "accepted").length;
+      count.textContent = `${done} of ${hunks.length} reviewed`;
+      apply.setAttribute("aria-disabled", String(done < hunks.length || ok === 0));
+      apply.textContent = ok ? `Apply ${ok} accepted change${ok > 1 ? "s" : ""}` : "Apply accepted changes";
+    };
+    hunks.forEach((h) => h.querySelectorAll(".c-diff__btn").forEach((b) => {
+      b.setAttribute("aria-label", `${b.textContent} change: ${h.dataset.name}`);
+      b.addEventListener("click", () => {
+        if (root.hasAttribute("data-applied")) return;
+        h.dataset.state = b.dataset.v;
+        h.querySelectorAll(".c-diff__btn").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+        sync();
+      });
+    }));
+    apply.addEventListener("click", () => {
+      if (apply.getAttribute("aria-disabled") === "true") { count.textContent = `Review every change first: ${hunks.filter((h) => h.dataset.state).length} of ${hunks.length} reviewed`; return; }
+      apply.setAttribute("aria-disabled", "true"); apply.textContent = "Applied"; root.dataset.applied = ""; hunks.forEach((h) => h.querySelectorAll(".c-diff__btn").forEach((b) => b.setAttribute("aria-disabled", "true"))); count.textContent = "Changes applied to src/billing/late-fee.ts";
+    });
+    sync();
+  });
+})();
+</script>

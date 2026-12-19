@@ -1,0 +1,88 @@
+<!--
+name: bulk-action-bar
+title: Bulk action bar
+group: inputs
+aliases: multi-select, batch actions, selection toolbar, bulk edit
+use-for: Lists and tables where people act on many rows at once: assign, export, archive, change status.
+content-needed: The real actions allowed on a mixed selection, and which of them need a confirm step.
+never-use-for: Lists where one row at a time is the only real use, or more than four actions (group the rest in a menu).
+states: nothing selected (bar hidden), some selected, all selected (header box checked), partial (header box indeterminate), action running
+a11y: Native checkboxes with labels. The bar is a toolbar announced with the count; Escape clears the selection.
+replaces: #39
+react: react/BulkActionBar.tsx
+-->
+<style>
+  .c-bulk { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); position: relative; max-width: 560px; border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); overflow: hidden; }
+  .c-bulk__head, .c-bulk__row { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: var(--s-3); padding: 0 var(--s-4); min-height: 44px; border-top: 1px solid var(--border); }
+  .c-bulk__head { border-top: 0; font-size: var(--type-sm); color: var(--muted-foreground); }
+  .c-bulk__row:hover { background: var(--muted); }
+  .c-bulk__row[data-selected] { background: var(--muted); }
+  .c-bulk input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
+  .c-bulk__num { font-size: var(--type-sm); color: var(--foreground-secondary); font-variant-numeric: tabular-nums; }
+  .c-bulk__bar { position: absolute; left: var(--s-2); right: var(--s-2); bottom: var(--s-2); display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border-radius: var(--corner); background: var(--foreground); color: var(--background); font-size: var(--type-sm); box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); transition: opacity var(--dur-2) var(--ease-ui), transform var(--dur-2) var(--ease-ui); }
+  .c-bulk__bar[hidden] { display: flex; opacity: 0; transform: translateY(var(--s-4)); pointer-events: none; visibility: hidden; }
+  .c-bulk__count { margin-right: auto; font-variant-numeric: tabular-nums; }
+  .c-bulk__bar button { height: 28px; padding: 0 var(--s-3); border: 0; border-radius: var(--corner-sm); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  .c-bulk__bar button:hover { background: rgb(127 127 127 / 0.24); }
+  .c-bulk__bar button:focus-visible { outline: 2px solid var(--background); outline-offset: 1px; }
+  .c-bulk__spacer { display: flex; align-items: center; height: 56px; margin: 0; padding: 0 var(--s-4); border-top: 1px solid var(--border); font-size: var(--type-sm); color: var(--muted-foreground); }
+  .c-bulk__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+
+<div class="c-bulk">
+  <div class="c-bulk__head"><input type="checkbox" aria-label="Select all invoices" data-all><span>Customer</span><span>Amount</span></div>
+  <label class="c-bulk__row"><input type="checkbox"><span>Harbourline Ferries</span><span class="c-bulk__num">€1,240.00</span></label>
+  <label class="c-bulk__row"><input type="checkbox"><span>Tidewater Kilns</span><span class="c-bulk__num">€386.50</span></label>
+  <label class="c-bulk__row"><input type="checkbox"><span>North Ward Rota</span><span class="c-bulk__num">€12,915.00</span></label>
+  <label class="c-bulk__row"><input type="checkbox"><span>Saltmarsh Bakery</span><span class="c-bulk__num">€74.20</span></label>
+  <p class="c-bulk__spacer">Select invoices to send reminders or export them.</p>
+  <p class="c-bulk__sr" role="status" aria-live="polite"></p>
+  <div class="c-bulk__bar" role="toolbar" aria-label="Bulk actions" hidden>
+    <span class="c-bulk__count"></span>
+    <button type="button">Send reminder</button>
+    <button type="button">Export CSV</button>
+    <button type="button" data-clear>Clear</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-bulk:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const all = root.querySelector("[data-all]");
+    const boxes = [...root.querySelectorAll(".c-bulk__row input")];
+    const bar = root.querySelector(".c-bulk__bar");
+    const count = root.querySelector(".c-bulk__count");
+    const sync = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      boxes.forEach((b) => b.closest(".c-bulk__row").toggleAttribute("data-selected", b.checked));
+      all.checked = n === boxes.length;
+      all.indeterminate = n > 0 && n < boxes.length;
+      bar.hidden = n === 0;
+      count.textContent = n ? `${n} of ${boxes.length} selected` : "";
+      sr.textContent = n ? `${n} of ${boxes.length} selected. Bulk actions available.` : "Selection cleared.";
+    };
+    const sr = root.querySelector(".c-bulk__sr");
+    const tools = [...bar.querySelectorAll("button")];
+    tools.forEach((t, i) => {
+      t.tabIndex = i ? -1 : 0;
+      t.addEventListener("keydown", (e) => {
+        const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tools.length - 1 }[e.key];
+        if (k === undefined) return;
+        e.preventDefault();
+        const to = tools[(k + tools.length) % tools.length];
+        tools.forEach((o) => (o.tabIndex = o === to ? 0 : -1));
+        to.focus();
+      });
+    });
+    tools.filter((t) => !t.hasAttribute("data-clear")).forEach((t) => t.addEventListener("click", () => {
+      const n = boxes.filter((b) => b.checked).length;
+      sr.textContent = `${t.textContent}: ${n} invoice${n > 1 ? "s" : ""}. (Demo: nothing is sent.)`;
+    }));
+    boxes.forEach((b) => b.addEventListener("change", sync));
+    all.addEventListener("change", () => { boxes.forEach((b) => (b.checked = all.checked)); sync(); });
+    root.querySelector("[data-clear]").addEventListener("click", () => { boxes.forEach((b) => (b.checked = false)); sync(); all.focus(); });
+    root.addEventListener("keydown", (e) => { if (e.key === "Escape" && !bar.hidden) { boxes.forEach((b) => (b.checked = false)); sync(); all.focus(); } });
+  });
+})();
+</script>

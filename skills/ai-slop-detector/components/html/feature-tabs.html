@@ -1,0 +1,109 @@
+<!--
+name: feature-tabs
+title: Feature tabs
+group: page
+aliases: features section, how it works, product tour, feature switcher
+use-for: Showing three to five features on a landing page where each one has real UI to show. The list names the feature; the panel shows it working. Replaces three icon cards in a row.
+content-needed: Each feature's name, one line on the outcome, and a real view of it (coded screen or the user's screenshot), with real data.
+never-use-for: Features with nothing to show (write them as a plain list), or auto-rotating tabs that move while someone reads.
+states: one tab selected, keyboard focus, phone width (tabs become a stacked list with each view under its name), reduced motion (no fade)
+a11y: The ARIA tabs pattern: arrow keys move between tabs, Home and End jump, the panel is labelled by its tab. Nothing rotates on its own.
+replaces: #4, #16, #29, #33
+react: react/FeatureTabs.tsx
+-->
+<style>
+  .c-ftabs { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s-8); align-items: start; max-width: 1040px; }
+  .c-ftabs__list { display: grid; gap: var(--s-1); }
+  .c-ftabs__tab { display: grid; gap: var(--s-1); padding: var(--s-3) var(--s-4); border: 0; border-left: 2px solid var(--border); background: none; color: var(--muted-foreground); font: inherit; text-align: left; cursor: pointer; transition: color var(--dur-2) var(--ease-ui), border-color var(--dur-2) var(--ease-ui); }
+  .c-ftabs__tab span { font-size: var(--type-sm); line-height: var(--line-sm); }
+  .c-ftabs__tab[aria-selected="true"] { border-left-color: var(--foreground); color: var(--foreground); }
+  .c-ftabs__tab { color: var(--foreground-secondary); }
+  .c-ftabs__tab[aria-selected="true"] span { color: var(--foreground-secondary); }
+  .c-ftabs__tab:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--corner-sm); }
+  .c-ftabs__panel { border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); padding: var(--s-5); min-height: 280px; animation: c-ftabs-in var(--dur-3) var(--ease-ui); }
+  .c-ftabs__panels { display: grid; }
+  .c-ftabs__panels > .c-ftabs__panel { grid-area: 1 / 1; }
+  /* Inactive panels keep their space, so switching tabs never changes the height. */
+  .c-ftabs__panel[data-off] { visibility: hidden; animation: none; }
+  @keyframes c-ftabs-in { from { opacity: 0; } }
+  .c-ftabs__panel:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-ftabs__mail { display: grid; gap: var(--s-3); font-size: var(--type-sm); line-height: var(--line-sm); }
+  .c-ftabs__mail dl { display: grid; grid-template-columns: 64px 1fr; gap: var(--s-1) var(--s-3); margin: 0; color: var(--foreground-secondary); }
+  .c-ftabs__mail dt { color: var(--muted-foreground); }
+  .c-ftabs__mail dd { margin: 0; }
+  .c-ftabs__mail p { margin: 0; padding-top: var(--s-3); border-top: 1px solid var(--border); font-size: var(--type-base); line-height: var(--line-base); }
+  .c-ftabs__rows { display: grid; font-size: var(--type-sm); line-height: var(--line-sm); }
+  .c-ftabs__rows div { display: grid; grid-template-columns: 1fr auto auto; gap: var(--s-4); align-items: center; padding: var(--s-3) 0; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  .c-ftabs__rows div:first-child { border-top: 0; }
+  /* Phone: each view sits under its own name. */
+  @media (max-width: 760px) {
+    .c-ftabs { grid-template-columns: 1fr; gap: var(--s-2); }
+    .c-ftabs__list, .c-ftabs__panels { display: contents; }
+    .c-ftabs__panel { min-height: 0; overflow-x: auto; }
+    .c-ftabs__panel[data-off] { display: none; }
+  }
+</style>
+
+<section class="c-ftabs">
+  <div class="c-ftabs__list" role="tablist" aria-label="Fennel features" aria-orientation="vertical">
+    <button class="c-ftabs__tab" role="tab" id="c-ft-1" aria-controls="c-fp-1" aria-selected="true">Reminders that sound like you<span>Fennel writes the nudge from your past emails and sends it on the day you choose.</span></button>
+    <button class="c-ftabs__tab" role="tab" id="c-ft-2" aria-controls="c-fp-2" aria-selected="false" tabindex="-1">Card and bank payments<span>A pay link on every invoice. Money lands in two working days.</span></button>
+    <button class="c-ftabs__tab" role="tab" id="c-ft-3" aria-controls="c-fp-3" aria-selected="false" tabindex="-1">Paid, matched, done<span>Payments match their invoice by themselves, so the books close without a spreadsheet.</span></button>
+  </div>
+  <div class="c-ftabs__panels">
+  <div class="c-ftabs__panel" role="tabpanel" id="c-fp-1" aria-labelledby="c-ft-1" tabindex="0">
+    <div class="c-ftabs__mail">
+      <dl><dt>To</dt><dd>Ama Owusu, Harbourline Ferries</dd><dt>Sends</dt><dd>Fri 18 Dec, 09:00, 14 days after due</dd></dl>
+      <p>Hi Ama, INV-2041 for €1,240.00 was due on 4 December. You can pay it here: pay.fennelstudio.com/2041. If it's already on its way, ignore this note.</p>
+    </div>
+  </div>
+  <div class="c-ftabs__panel" role="tabpanel" id="c-fp-2" aria-labelledby="c-ft-2" tabindex="0">
+    <div class="c-ftabs__rows">
+      <div><span>Lantern Row Books, Visa ending 4417</span><span class="c-pill" data-tone="positive">Paid</span><span>€860.00</span></div>
+      <div><span>Saltmarsh Bakery, bank transfer</span><span class="c-pill" data-tone="running">Clearing</span><span>€74.20</span></div>
+      <div><span>Payout to your account, ends 0391</span><span class="c-pill">Mon 21 Dec</span><span>€934.20</span></div>
+    </div>
+  </div>
+  <div class="c-ftabs__panel" role="tabpanel" id="c-fp-3" aria-labelledby="c-ft-3" tabindex="0">
+    <div class="c-ftabs__rows">
+      <div><span>Bank line: LANTERN ROW BKS 2036</span><span>matched to INV-2036</span><span>€860.00</span></div>
+      <div><span>Bank line: SALTMARSH BKRY</span><span>matched to INV-2039</span><span>€74.20</span></div>
+      <div><span>Bank line: TRANSFER REF 88213</span><span>needs a look</span><span>€390.00</span></div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-ftabs:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const tabs = [...root.querySelectorAll('[role="tab"]')];
+    const select = (t, focus) => {
+      tabs.forEach((o) => {
+        const on = o === t;
+        o.setAttribute("aria-selected", String(on));
+        o.tabIndex = on ? 0 : -1;
+        const panel = root.querySelector(`#${o.getAttribute("aria-controls")}`);
+        panel.toggleAttribute("data-off", !on);
+        panel.inert = !on;
+      });
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.style.order = 2 * i;
+      root.querySelector(`#${t.getAttribute("aria-controls")}`).style.order = 2 * i + 1;
+    });
+    select(tabs.find((t) => t.getAttribute("aria-selected") === "true") || tabs[0]);
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => {
+        const k = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (k === undefined) return;
+        e.preventDefault();
+        select(tabs[(k + tabs.length) % tabs.length], true);
+      });
+    });
+  });
+})();
+</script>

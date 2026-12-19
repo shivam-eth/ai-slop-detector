@@ -1,0 +1,93 @@
+/*
+  Tokens for the component library.
+  Colors use shadcn/ui names (background, card, muted, border, input, foreground,
+  muted-foreground, primary, ring, destructive), so a shadcn project already has
+  most of them. It lacks three: foreground-secondary, success and warning. Add
+  those, plus the type, spacing, corner and motion values below, or load this
+  whole file as the fallback. Non-color names avoid Tailwind v4's own theme
+  variables (--text-*, --radius-*, --font-*, --ease-*), so loading this file
+  never changes a project's Tailwind scale.
+  Values follow the house rules in references/tokens.md: one typeface, three
+  sizes (14, 16, 20), medium by default, semibold at most, spacing from the scale.
+  The primary color is neutral on purpose: take the real accent from the brand
+  or the direction, never from this file.
+*/
+:root {
+  --background: #fafafa;
+  --card: #ffffff;
+  --muted: #f4f4f5;
+  --border: #e5e5e5;
+  --input: #d4d4d4;
+  --foreground: #171717;
+  --foreground-secondary: #525252;
+  --muted-foreground: #666666;
+  --primary: #171717;
+  --primary-foreground: #fafafa;
+  --ring: #171717;
+  --success: #15803d;
+  --warning: #b45309;
+  --destructive: #dc2626;
+
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --type-sm: 14px;
+  --type-base: 16px;
+  --type-lg: 20px;
+  --line-sm: 20px;
+  --line-base: 24px;
+  --line-lg: 28px;
+  --weight: 500;
+  --weight-strong: 600;
+  /* Expressive pages only: the direction sets the display size for the hero or Moment. */
+  --display: 56px;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-20: 80px;
+  --s-24: 96px;
+
+  --corner-sm: 6px;
+  --corner: 8px;
+  --corner-lg: 12px;
+  --control: 36px;
+
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-1: 150ms;
+  --dur-2: 200ms;
+  --dur-3: 300ms;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #141415;
+  --card: #1c1c1f;
+  --muted: #232325;
+  --border: #2a2a2d;
+  --input: #3a3a3e;
+  --foreground: #ededed;
+  --foreground-secondary: #a1a1a6;
+  --muted-foreground: #8e8e94;
+  --primary: #ededed;
+  --primary-foreground: #141415;
+  --ring: #ededed;
+  --success: #4cc38a;
+  --warning: #f0b13a;
+  --destructive: #ec5d5e;
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+  }
+}

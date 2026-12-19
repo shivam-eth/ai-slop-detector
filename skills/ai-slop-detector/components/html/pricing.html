@@ -1,0 +1,93 @@
+<!--
+name: pricing
+title: Pricing
+group: page
+aliases: pricing table, plans, tiers, price cards, billing toggle
+use-for: The real pricing model on a page: as many tiers as the model has, what each next tier adds, a billing toggle whose saving is computed from the prices, and a route for buyers above the top tier.
+content-needed: Every tier's real price, limits and inclusions, the real annual discount, fees, and who to contact for volume. Answer what is free, what it costs and when the card is charged.
+never-use-for: Forcing three tiers, a popularity badge with no usage data behind it, crossed-out prices that never existed, or "Contact us" as the only price.
+states: monthly, yearly (saving computed and shown), recommended tier marked only when the user's data supports it, phone width (tiers stack)
+a11y: The toggle is a radio group with a legend. Prices are real text with the period spelled out for screen readers. Each tier's action names the tier.
+replaces: #4, #35, #36
+react: react/Pricing.tsx
+-->
+<style>
+  .c-price { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-6); max-width: 880px; }
+  .c-price__toggle { display: inline-flex; justify-self: start; gap: var(--s-1); padding: var(--s-1); margin: 0; border: 0; border-radius: var(--corner); background: var(--muted); }
+  .c-price__toggle legend { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+  .c-price__toggle label { position: relative; display: inline-flex; align-items: center; gap: var(--s-2); height: 32px; padding: 0 var(--s-3); border-radius: var(--corner-sm); font-size: var(--type-sm); color: var(--foreground-secondary); cursor: pointer; transition: background var(--dur-2) var(--ease-ui), color var(--dur-2) var(--ease-ui); }
+  .c-price__toggle input { position: absolute; opacity: 0; }
+  .c-price__toggle label:has(input:checked) { background: var(--card); color: var(--foreground); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+  .c-price__toggle label:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .c-price__save { color: var(--success); }
+  .c-price__tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s-4); }
+  .c-price__tier { display: grid; align-content: start; gap: var(--s-4); padding: var(--s-6); border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); }
+  .c-price__name { margin: 0; font-size: var(--type-base); font-weight: var(--weight); }
+  .c-price__for { margin: 0; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-price__amount { display: flex; align-items: baseline; gap: var(--s-1); font-variant-numeric: tabular-nums; }
+  .c-price__amount b { font-size: var(--type-lg); line-height: var(--line-lg); font-weight: var(--weight-strong); }
+  .c-price__amount span { font-size: var(--type-sm); color: var(--muted-foreground); }
+  .c-price__billed { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-price__cta { display: inline-flex; justify-content: center; align-items: center; height: var(--control); border: 1px solid var(--input); border-radius: var(--corner); background: var(--card); color: var(--foreground); text-decoration: none; }
+  .c-price__cta[data-primary] { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+  .c-price__cta:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-price__list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); font-size: var(--type-sm); line-height: var(--line-sm); }
+  .c-price__list li { display: grid; grid-template-columns: 16px 1fr; gap: var(--s-2); color: var(--foreground-secondary); }
+  .c-price__list li::before { content: ""; width: 12px; height: 6px; margin-top: var(--s-1); border-left: 2px solid var(--foreground); border-bottom: 2px solid var(--foreground); transform: rotate(-45deg); }
+  .c-price__list li[data-head]::before { content: none; }
+  .c-price__list li[data-head] { display: block; color: var(--foreground); }
+  .c-price__more { margin: 0; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-price__more a { color: var(--foreground); text-underline-offset: 3px; }
+</style>
+
+<section class="c-price" data-discount="0.1667">
+  <fieldset class="c-price__toggle">
+    <legend>Billing period</legend>
+    <label><input type="radio" name="c-price-period" value="month" checked>Monthly</label>
+    <label><input type="radio" name="c-price-period" value="year">Yearly <span class="c-price__save"></span></label>
+  </fieldset>
+  <div class="c-price__tiers">
+    <article class="c-price__tier" data-monthly="0">
+      <div><p class="c-price__name">Free</p><p class="c-price__for">For a few clients a month</p></div>
+      <div class="c-price__amount"><b>€0</b></div>
+      <p class="c-price__billed">No card needed</p>
+      <a class="c-price__cta" href="#start">Start free</a>
+      <ul class="c-price__list"><li>5 invoices a month</li><li>Card and bank payments, 1.5% + €0.25 each</li><li>Email reminders on a fixed schedule</li></ul>
+    </article>
+    <article class="c-price__tier" data-monthly="15">
+      <div><p class="c-price__name">Studio</p><p class="c-price__for">For a studio that invoices every week</p></div>
+      <div class="c-price__amount"><b></b><span></span></div>
+      <p class="c-price__billed"></p>
+      <a class="c-price__cta" href="#studio" data-primary>Try Studio free for 14 days</a>
+      <ul class="c-price__list"><li data-head>Everything in Free, plus</li><li>Unlimited invoices</li><li>Reminders written in your voice</li><li>Automatic bank matching</li><li>Up to 10 people</li></ul>
+    </article>
+  </div>
+  <p class="c-price__more">More than 10 people or over €1M a year in invoices? <a href="#sales">Talk to us about volume pricing</a>.</p>
+</section>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-price:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const d = Number(root.dataset.discount);
+    const eur = (v) => `€${Number.isInteger(v) ? v : v.toFixed(2)}`;
+    const render = () => {
+      const yearly = root.querySelector('input[value="year"]').checked;
+      root.querySelectorAll(".c-price__tier").forEach((t) => {
+        const m = Number(t.dataset.monthly);
+        if (!m) return;
+        const year = Math.round(m * 12 * (1 - d));
+        t.querySelector(".c-price__amount b").textContent = yearly ? eur(year / 12) : eur(m);
+        t.querySelector(".c-price__amount span").innerHTML = 'a month<span style="position:absolute;width:1px;height:1px;overflow:hidden"> per workspace</span>';
+        t.querySelector(".c-price__billed").textContent = yearly ? `${eur(year)} billed yearly, after the trial` : "Billed monthly, after the trial";
+      });
+      const anyPaid = [...root.querySelectorAll(".c-price__tier")].find((t) => Number(t.dataset.monthly));
+      const m = Number(anyPaid.dataset.monthly);
+      const months = Math.round((m * 12 - Math.round(m * 12 * (1 - d))) / m);
+      root.querySelector(".c-price__save").textContent = months ? `${months} months free` : "";
+    };
+    root.querySelectorAll('input[type="radio"]').forEach((r) => r.addEventListener("change", render));
+    render();
+  });
+})();
+</script>

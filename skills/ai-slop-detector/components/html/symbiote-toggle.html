@@ -1,0 +1,49 @@
+<!--
+name: symbiote-toggle
+title: Symbiote theme switch (opt-in)
+group: page
+aliases: crazy theme toggle, creative dark mode switch, animated theme switch, venom toggle, out of the box dark mode
+use-for: ONLY when the user asks for a playful, wild or out-of-the-box dark and light switch on a casual site (portfolio, personal site, playful brand). Black tendrils spread from the button across the page as it turns dark, and pull back to light. Never offer it by default.
+content-needed: A site with a working light and dark theme set by data-theme or a class on html; the effect only animates the switch. Images and videos keep their colors; mark other artwork with data-symbiote-ignore.
+never-use-for: Any default theme toggle, product apps, dashboards, admin tools, docs, finance, health or government sites, or any request that did not ask for something wild. Use a plain sun and moon toggle there.
+states: light, dark, sweeping (click again to reverse), instant switch under reduced motion, instant when scrolling or leaving the tab mid-sweep, remembered choice across visits and tabs
+a11y: A real button with aria-pressed and a label. Reduced motion switches instantly. The canvases are aria-hidden and removed after each sweep.
+replaces: none
+react: react/SymbioteToggle.tsx
+vendor: vendor/symbiote.js
+-->
+<!--
+  The effect is Symbiote by Vishal Kaithoju (MIT), vendored unchanged in vendor/symbiote.js
+  with its licence in vendor/symbiote.LICENSE. In a project, copy that file next to your
+  scripts and load it as a module:
+    <script type="module">import { symbiote } from "./symbiote.js"; symbiote("#theme");</script>
+  The gallery inlines it, so this demo calls window.symbiote.
+-->
+<style>
+  .c-symb { font-family: var(--font-body); font-size: var(--type-sm); line-height: var(--line-sm); font-weight: var(--weight); color: var(--foreground-secondary); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); }
+  .c-symb__btn { position: relative; display: inline-flex; align-items: center; width: 90px; height: 44px; padding: 0; border: 1px solid var(--input); border-radius: 999px; background: var(--muted); color: var(--foreground); cursor: pointer; }
+  .c-symb__btn::before { content: ""; position: absolute; top: var(--s-1); left: var(--s-1); width: 40px; height: 34px; border-radius: 999px; background: var(--card); box-shadow: 0 1px 3px rgb(0 0 0 / 0.16); }
+  .c-symb__btn[aria-pressed="true"]::before { transform: translateX(40px); }
+  @media (prefers-reduced-motion: no-preference) { .c-symb__btn::before { transition: transform 240ms var(--ease-ui); } }
+  .c-symb__btn svg { position: relative; flex: 1; height: 20px; }
+  .c-symb__btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+</style>
+
+<div class="c-symb">
+  <button class="c-symb__btn" type="button" aria-label="Dark mode" aria-pressed="false">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20.7 13A9 9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"/></svg>
+  </button>
+  <span>Switches this whole page. Click again mid-sweep to reverse it.</span>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-symb:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    if (typeof window.symbiote !== "function") return; // Load vendor/symbiote.js first.
+    // storageKey null in the demo, so it does not remember a choice for the gallery.
+    window.symbiote(root.querySelector(".c-symb__btn"), { storageKey: null });
+  });
+})();
+</script>

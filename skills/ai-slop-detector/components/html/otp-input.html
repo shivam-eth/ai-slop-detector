@@ -1,0 +1,104 @@
+<!--
+name: otp-input
+title: One-time code input
+group: inputs
+aliases: 2fa code, mfa, one-time code, verification code, 2fa code, pin input, otp
+use-for: Sign-in and verification codes sent by email, SMS or an authenticator app.
+content-needed: The code length, where the code was sent (the masked address), the resend wait, and the real error for a wrong or expired code.
+never-use-for: Passwords, or codes longer than 8 characters (use one plain field).
+states: empty, typing, complete (submits), wrong code, expired, resend countdown, resend available
+a11y: One labelled group. Autocomplete one-time-code and numeric keyboard on the first box; paste fills every box; Backspace moves back.
+replaces: #39
+react: react/OtpInput.tsx
+-->
+<style>
+  .c-otp { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); max-width: 360px; }
+  .c-otp__title { margin: 0; font-size: var(--type-base); font-weight: var(--weight); }
+  .c-otp__sub { margin: 0; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-otp__boxes { display: flex; gap: var(--s-2); min-width: 0; border: 0; padding: 0; margin: 0; }
+  .c-otp__box { flex: 1 1 0; min-width: 0; max-width: 44px; height: 48px; text-align: center; border: 1px solid var(--input); border-radius: var(--corner); background: var(--card); color: var(--foreground); font: inherit; font-size: var(--type-lg); font-variant-numeric: tabular-nums; }
+  .c-otp__box:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .c-otp[data-state="error"] .c-otp__box { border-color: var(--destructive); }
+  .c-otp__msg { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-otp[data-state="error"] .c-otp__msg { color: var(--destructive); }
+  .c-otp__resend { justify-self: start; padding: 0; border: 0; background: none; color: var(--foreground); font: inherit; font-size: var(--type-sm); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .c-otp__resend:disabled { color: var(--muted-foreground); text-decoration: none; cursor: default; }
+  .c-otp__resend:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--corner-sm); }
+</style>
+
+<div class="c-otp" data-length="6" data-wait="30">
+  <p class="c-otp__title" id="c-otp-t">Enter the code we sent</p>
+  <p class="c-otp__sub">Sent to r•••@harbourline.co. It expires in 10 minutes. (Demo code: 246810.)</p>
+  <fieldset class="c-otp__boxes" aria-labelledby="c-otp-t"></fieldset>
+  <p class="c-otp__msg" role="status" aria-live="polite"></p>
+  <button class="c-otp__resend" type="button" disabled>Resend code in 0:30</button>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-otp:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const n = Number(root.dataset.length || 6);
+    const wrap = root.querySelector(".c-otp__boxes");
+    const msg = root.querySelector(".c-otp__msg");
+    const resend = root.querySelector(".c-otp__resend");
+    const boxes = Array.from({ length: n }, (_, i) => {
+      const b = document.createElement("input");
+      b.className = "c-otp__box";
+      b.inputMode = "numeric";
+      b.maxLength = 1;
+      b.setAttribute("aria-label", `Digit ${i + 1} of ${n}`);
+      if (i === 0) b.autocomplete = "one-time-code";
+      wrap.append(b);
+      return b;
+    });
+    let tries = 0;
+    // Replace with the real check. The demo accepts 246810.
+    const verify = (code) => code === "246810";
+    const submit = () => {
+      const code = boxes.map((b) => b.value).join("");
+      if (code.length < n) return;
+      const ok = verify(code);
+      boxes.forEach((b) => b.setAttribute("aria-invalid", String(!ok)));
+      if (ok) { root.dataset.state = "ok"; msg.textContent = "Code accepted. Signing you in."; return; }
+      root.dataset.state = "error";
+      tries += 1;
+      msg.textContent = `That code doesn't match (attempt ${tries}). Check the latest email and try again.`;
+    };
+    const fill = (from, text) => {
+      const digits = text.replace(/\D/g, "").slice(0, n - from).split("");
+      digits.forEach((d, k) => (boxes[from + k].value = d));
+      boxes[Math.min(from + digits.length, n - 1)].focus();
+      submit();
+    };
+    boxes.forEach((b, i) => {
+      b.addEventListener("input", () => {
+        root.dataset.state = "";
+        msg.textContent = "";
+        boxes.forEach((x) => x.removeAttribute("aria-invalid"));
+        if (b.value.length > 1 || /\D/.test(b.value)) { const v = b.value; b.value = ""; fill(i, v); return; }
+        if (b.value && i < n - 1) boxes[i + 1].focus();
+        submit();
+      });
+      b.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !b.value && i > 0) { boxes[i - 1].value = ""; boxes[i - 1].focus(); e.preventDefault(); }
+        if (e.key === "ArrowLeft" && i > 0) boxes[i - 1].focus();
+        if (e.key === "ArrowRight" && i < n - 1) boxes[i + 1].focus();
+      });
+      b.addEventListener("paste", (e) => { e.preventDefault(); fill(i, e.clipboardData.getData("text")); });
+    });
+    const countdown = () => {
+      let left = Number(root.dataset.wait || 30);
+      resend.disabled = true;
+      const tick = () => {
+        resend.textContent = left > 0 ? `Resend code in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "Resend code";
+        if (left-- <= 0) { resend.disabled = false; clearInterval(t); }
+      };
+      const t = setInterval(tick, 1000);
+      tick();
+    };
+    resend.addEventListener("click", () => { msg.textContent = "New code sent."; countdown(); });
+    countdown();
+  });
+})();
+</script>

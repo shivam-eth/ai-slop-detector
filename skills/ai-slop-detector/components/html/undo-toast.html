@@ -1,0 +1,98 @@
+<!--
+name: undo-toast
+title: Undo toast
+group: inputs
+aliases: undo, snackbar, toast with undo, archived toast
+use-for: Confirming a reversible action (archive, move, delete to trash) and offering Undo, instead of an "Are you sure?" dialog.
+content-needed: What happened to which item, by its real name or number, and whether Undo is truly possible on the backend.
+never-use-for: Irreversible actions (use a confirm step), errors that need action (show them inline), or marketing messages.
+states: shown, paused on hover or focus, undone, dismissed, stacked (newest replaces older)
+a11y: A polite status line announces the action and the undo window. The toast stays while hovered or focused. When the action came from the keyboard, focus moves to Undo; otherwise it stays put. Focus is never left on a removed element.
+replaces: #139
+react: react/UndoToast.tsx
+-->
+<style>
+  .c-undo { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); }
+  .c-undo__list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); max-width: 480px; }
+  .c-undo__row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-3) var(--s-4); border-top: 1px solid var(--border); }
+  .c-undo__row:first-child { border-top: 0; }
+  .c-undo__meta { font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .c-undo__act { height: 28px; padding: 0 var(--s-3); border: 1px solid var(--input); border-radius: var(--corner-sm); background: var(--card); color: var(--foreground); font: inherit; font-size: var(--type-sm); cursor: pointer; }
+  .c-undo__act:focus-visible, .c-undo__btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-undo__region { position: fixed; left: 50%; bottom: var(--s-6); z-index: 50; transform: translateX(-50%); }
+  .c-undo__toast { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4); border-radius: var(--corner); background: var(--foreground); color: var(--background); font-size: var(--type-sm); line-height: var(--line-sm); box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); transition: opacity var(--dur-2) var(--ease-ui), transform var(--dur-2) var(--ease-ui); }
+  .c-undo__toast[data-enter] { opacity: 0; transform: translateY(var(--s-2)); }
+  .c-undo__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .c-undo__btn { padding: var(--s-1) var(--s-2); border: 0; border-radius: var(--corner-sm); background: transparent; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+</style>
+
+<div class="c-undo" data-seconds="6">
+  <ul class="c-undo__list">
+    <li class="c-undo__row"><span>INV-2041, Harbourline Ferries <span class="c-undo__meta">€1,240.00</span></span><button class="c-undo__act" type="button">Archive</button></li>
+    <li class="c-undo__row"><span>INV-2042, Tidewater Kilns <span class="c-undo__meta">€386.50</span></span><button class="c-undo__act" type="button">Archive</button></li>
+    <li class="c-undo__row"><span>INV-2043, North Ward Rota <span class="c-undo__meta">€12,915.00</span></span><button class="c-undo__act" type="button">Archive</button></li>
+  </ul>
+  <div class="c-undo__region"></div>
+  <p class="c-undo__sr" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-undo:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const region = root.querySelector(".c-undo__region");
+    const sr = root.querySelector(".c-undo__sr");
+    const list = root.querySelector(".c-undo__list");
+    const ms = Number(root.dataset.seconds || 6) * 1000;
+    let timer, left, started, paused = false;
+    const close = () => {
+      clearTimeout(timer);
+      const hadFocus = region.contains(document.activeElement);
+      region.innerHTML = "";
+      // Never leave keyboard focus on a removed element.
+      if (hadFocus) (list.querySelector("button") || list).focus();
+    };
+    const start = () => { if (!paused) return; paused = false; started = Date.now(); timer = setTimeout(close, left); };
+    const pause = () => { if (paused) return; paused = true; clearTimeout(timer); left -= Date.now() - started; };
+    list.tabIndex = -1;
+    root.querySelectorAll(".c-undo__act").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const row = btn.closest("li");
+        const name = row.firstElementChild.firstChild.textContent.split(",")[0];
+        const next = row.nextElementSibling;
+        const parent = row.parentNode;
+        const byKeyboard = e.detail === 0;
+        row.remove(); // Replace with the real archive call.
+        clearTimeout(timer);
+        region.innerHTML = "";
+        const toast = document.createElement("div");
+        toast.className = "c-undo__toast";
+        toast.dataset.enter = "";
+        toast.innerHTML = `<span>${name} archived.</span><button class="c-undo__btn" type="button">Undo</button>`;
+        region.append(toast);
+        sr.textContent = `${name} archived. Undo is available for ${ms / 1000} seconds.`;
+        requestAnimationFrame(() => requestAnimationFrame(() => delete toast.dataset.enter));
+        const undo = toast.querySelector("button");
+        undo.setAttribute("aria-label", `Undo archiving ${name}`);
+        undo.addEventListener("click", () => {
+          parent.insertBefore(row, next);
+          clearTimeout(timer);
+          region.innerHTML = "";
+          sr.textContent = `${name} restored.`;
+          row.querySelector("button").focus();
+        });
+        toast.addEventListener("mouseenter", pause);
+        toast.addEventListener("focusin", pause);
+        toast.addEventListener("mouseleave", () => { if (!toast.contains(document.activeElement)) start(); });
+        toast.addEventListener("focusout", (ev) => { if (!toast.contains(ev.relatedTarget)) start(); });
+        left = ms;
+        paused = true;
+        start();
+        // A keyboard user lands on Undo; a pointer user keeps their place.
+        if (byKeyboard) undo.focus();
+        else if (!document.activeElement || document.activeElement === document.body) (next?.querySelector("button") || list).focus();
+      });
+    });
+  });
+})();
+</script>

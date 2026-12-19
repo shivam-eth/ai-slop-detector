@@ -1,0 +1,35 @@
+<!--
+name: closing-action
+title: Closing action
+group: page
+aliases: cta, call to action, final cta, cta banner, sign up section
+use-for: The one closing call to action at the end of a page: the outcome in one line, the action, and the fact that removes the last doubt.
+content-needed: The outcome sentence, the action and its destination, and one true reassurance (trial length, no card, cancel anytime) that the business actually offers.
+never-use-for: Repeating the same banner every few sections, fake urgency ("Only 3 spots left"), or a giant gradient band.
+states: default, phone width (action full width), with secondary contact link
+a11y: A section with a heading. The action is a link when it navigates. Reassurance is plain text, not a tooltip.
+replaces: #39, #200
+react: react/ClosingAction.tsx
+-->
+<style>
+  .c-close { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s-6) var(--s-12); max-width: 1040px; padding: var(--s-12) 0; border-top: 1px solid var(--border); }
+  .c-close__h { margin: 0; font-size: var(--type-lg); line-height: var(--line-lg); font-weight: var(--weight); max-width: 28ch; text-wrap: balance; }
+  .c-close__p { margin: var(--s-2) 0 0; color: var(--foreground-secondary); max-width: 52ch; }
+  .c-close__acts { display: grid; gap: var(--s-2); justify-items: start; }
+  .c-close__cta { display: inline-flex; align-items: center; height: 44px; padding: 0 var(--s-5); border-radius: var(--corner); background: var(--primary); color: var(--primary-foreground); text-decoration: none; transition: transform var(--dur-1) var(--ease-ui); }
+  .c-close__cta:active { transform: scale(0.97); }
+  .c-close__cta:focus-visible, .c-close__alt:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  .c-close__alt { font-size: var(--type-sm); color: var(--foreground-secondary); text-underline-offset: 3px; }
+  @media (max-width: 640px) { .c-close { grid-template-columns: 1fr; } .c-close__acts, .c-close__cta { width: 100%; justify-content: center; } }
+</style>
+
+<section class="c-close" aria-labelledby="c-close-h">
+  <div>
+    <h2 class="c-close__h" id="c-close-h">Send this month's invoices and let Fennel chase them</h2>
+    <p class="c-close__p">Free for your first 5 invoices every month. Studio is free for 14 days, and you can cancel from settings in two clicks.</p>
+  </div>
+  <div class="c-close__acts">
+    <a class="c-close__cta" href="#start">Send your first invoice</a>
+    <a class="c-close__alt" href="#sales">Moving from another tool? We'll import your clients.</a>
+  </div>
+</section>

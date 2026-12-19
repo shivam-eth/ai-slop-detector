@@ -1,0 +1,25 @@
+/*
+  Tailwind v4: maps the tokens in tokens.css to utility classes
+  (bg-card, text-muted-foreground, text-foreground-secondary, text-success...).
+  Load it after tokens.css. A shadcn project already maps most colors; keep only the
+  lines it lacks (usually foreground-secondary, success and warning).
+  The React components use Tailwind's own text sizes (text-sm 14px, text-base 16px,
+  text-xl 20px), radius and spacing classes, so nothing here overrides the scale.
+  Tailwind v3: add the same color names under theme.extend.colors as "var(--name)".
+*/
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-foreground: var(--foreground);
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+}

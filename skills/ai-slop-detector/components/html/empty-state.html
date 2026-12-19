@@ -1,0 +1,54 @@
+<!--
+name: empty-state
+title: Empty state
+group: inputs
+aliases: zero state, no results, blank slate, first run
+use-for: A list, table or panel with nothing in it yet, or a search or filter that matched nothing.
+content-needed: What will appear here, the one action that fills it, and for no-results, the active filters to clear.
+never-use-for: Errors (say what failed and how to retry) or loading (use a skeleton).
+states: first use, no results for a filter or search, cleared filters
+a11y: Plain heading and text; the action is a real button or link. No decorative illustration that a screen reader would announce.
+replaces: #29, #139
+react: react/EmptyState.tsx
+-->
+<style>
+  .c-empty { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); max-width: 560px; }
+  .c-empty__panel { display: grid; gap: var(--s-4); padding: var(--s-8) var(--s-6); border: 1px dashed var(--input); border-radius: var(--corner-lg); background: var(--card); }
+  .c-empty__ghost { display: grid; gap: var(--s-2); }
+  .c-empty__ghost div { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s-3); padding: var(--s-2) var(--s-3); border-radius: var(--corner-sm); background: var(--muted); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-empty__ghost div span:last-child { text-align: right; }
+  .c-empty__title { margin: 0; font-size: var(--type-base); font-weight: var(--weight); }
+  .c-empty__text { margin: 0; color: var(--foreground-secondary); max-width: 46ch; }
+  .c-empty__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); }
+  .c-empty__primary { display: inline-flex; align-items: center; height: var(--control); padding: 0 var(--s-4); border: 0; border-radius: var(--corner); background: var(--primary); color: var(--primary-foreground); font: inherit; cursor: pointer; }
+  .c-empty__link { padding: 0; border: 0; background: none; color: var(--foreground); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .c-empty__primary:focus-visible, .c-empty__link:focus-visible, .c-empty__chip button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-empty__chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .c-empty__chip { display: inline-flex; align-items: center; gap: var(--s-1); height: 28px; padding: 0 var(--s-2) 0 var(--s-3); border-radius: 999px; background: var(--muted); font-size: var(--type-sm); }
+  .c-empty__chip button { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted-foreground); cursor: pointer; font: inherit; }
+</style>
+
+<div class="c-empty">
+  <section class="c-empty__panel" aria-labelledby="c-empty-a">
+    <div class="c-empty__ghost" aria-hidden="true">
+      <div><span>Client</span><span>Due date</span><span>Amount</span></div>
+    </div>
+    <h3 class="c-empty__title" id="c-empty-a">No invoices yet</h3>
+    <p class="c-empty__text">Invoices you send show here with their status, so you can see who has paid and who needs a reminder.</p>
+    <div class="c-empty__actions">
+      <button class="c-empty__primary" type="button">Create an invoice</button>
+      <button class="c-empty__link" type="button">Import from CSV</button>
+    </div>
+  </section>
+
+  <section class="c-empty__panel" aria-labelledby="c-empty-b">
+    <h3 class="c-empty__title" id="c-empty-b">No invoices match these filters</h3>
+    <div class="c-empty__chips">
+      <span class="c-empty__chip">Status: Overdue <button type="button" aria-label="Remove filter Status: Overdue"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>
+      <span class="c-empty__chip">Customer: Saltmarsh <button type="button" aria-label="Remove filter Customer: Saltmarsh"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>
+    </div>
+    <div class="c-empty__actions">
+      <button class="c-empty__link" type="button">Clear all filters</button>
+    </div>
+  </section>
+</div>

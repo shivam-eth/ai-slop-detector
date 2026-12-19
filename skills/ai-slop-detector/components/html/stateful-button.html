@@ -1,0 +1,77 @@
+<!--
+name: stateful-button
+title: Stateful button
+group: inputs
+aliases: loading button, spinner button, save button, submit button, loading button, async button
+use-for: Any action that waits on the network: save, send, pay, publish. The button shows pending, done and failed in place, at a fixed width.
+content-needed: A verb label that says what happens ("Save changes", "Send invoice"), the pending label, the done label, and the real error text from the backend.
+never-use-for: Instant local actions (toggling a view), or navigation. Never fake a delay to show the states.
+states: idle, pending, success (returns to idle after 1.5s), error with a message, disabled
+a11y: Native button. The result is announced through a status region. Pending keeps focus on the button and sets aria-busy; it never disables the button mid-press.
+replaces: #39, #139
+react: react/StatefulButton.tsx
+-->
+<style>
+  .c-sbtn { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: inline-grid; gap: var(--s-2); justify-items: start; }
+  .c-sbtn__btn { display: inline-flex; align-items: center; gap: var(--s-2); height: var(--control); padding: 0 var(--s-4); border: 0; border-radius: var(--corner); background: var(--primary); color: var(--primary-foreground); font: inherit; cursor: pointer; transition: transform var(--dur-1) var(--ease-ui), opacity var(--dur-2) var(--ease-ui); }
+  .c-sbtn__btn:active { transform: scale(0.97); }
+  .c-sbtn__btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-sbtn__btn[aria-busy="true"] { opacity: 0.8; cursor: progress; }
+  .c-sbtn__labels { display: grid; }
+  .c-sbtn__labels > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: var(--s-2); visibility: hidden; }
+  .c-sbtn__btn[data-state="idle"] [data-l="idle"],
+  .c-sbtn__btn[data-state="error"] [data-l="idle"],
+  .c-sbtn__btn[data-state="pending"] [data-l="pending"],
+  .c-sbtn__btn[data-state="success"] [data-l="success"] { visibility: visible; }
+  .c-sbtn__spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: c-sbtn-spin 700ms linear infinite; }
+  @keyframes c-sbtn-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .c-sbtn__spin { animation: none; border-right-color: currentColor; opacity: 0.5; } }
+  .c-sbtn__demo { margin: 0; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-sbtn__msg { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--destructive); }
+</style>
+
+<div class="c-sbtn" data-demo>
+  <button class="c-sbtn__btn" type="button" data-state="idle">
+    <span class="c-sbtn__labels">
+      <span data-l="idle">Save changes</span>
+      <span data-l="pending"><span class="c-sbtn__spin" aria-hidden="true"></span>Saving…</span>
+      <span data-l="success">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Saved
+      </span>
+    </span>
+  </button>
+  <p class="c-sbtn__msg" role="status" aria-live="polite"></p>
+  <p class="c-sbtn__demo">Demo: every third save fails, to show the error state.</p>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-sbtn:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const btn = root.querySelector(".c-sbtn__btn");
+    const msg = root.querySelector(".c-sbtn__msg");
+    let clicks = 0;
+    // Replace `action` with the real request. The demo fails every third press to show the error state.
+    const action = () => new Promise((ok, fail) => setTimeout(() => (++clicks % 3 === 0 ? fail(new Error("Couldn't save. Check your connection and try again.")) : ok()), 1200));
+    btn.addEventListener("click", async () => {
+      if (btn.dataset.state === "pending") return;
+      btn.dataset.state = "pending";
+      btn.setAttribute("aria-busy", "true");
+      msg.textContent = "";
+      try {
+        await action();
+        btn.dataset.state = "success";
+        msg.style.color = "var(--foreground-secondary)";
+        msg.textContent = "Changes saved.";
+        setTimeout(() => { if (btn.dataset.state === "success") { btn.dataset.state = "idle"; msg.textContent = ""; } }, 1500);
+      } catch (e) {
+        btn.dataset.state = "error";
+        msg.style.color = "";
+        msg.textContent = e.message;
+      } finally {
+        btn.removeAttribute("aria-busy");
+      }
+    });
+  });
+})();
+</script>

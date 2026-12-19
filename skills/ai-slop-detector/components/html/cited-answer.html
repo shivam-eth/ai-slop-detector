@@ -1,0 +1,118 @@
+<!--
+name: cited-answer
+title: Cited answer
+group: ai
+aliases: ai answer, answer with sources, citations, rag answer, grounded response
+use-for: An AI answer that draws on documents, pages or records. Each claim carries a numbered source the person can check without leaving the answer.
+content-needed: The answer text with citation markers placed by the system, and for each source its real title, location (domain, file, record) and the quoted passage.
+never-use-for: Answers with no retrieval behind them (do not invent sources), or a source list tacked on with no link to the claims.
+states: streaming (sources appear as they are cited), done, source preview open (hover, focus, tap), no sources found (says so), copied, feedback given
+a11y: Citation markers are buttons labelled with the source title; the preview is tied with aria-describedby. The source list is an ordered list the markers point to.
+replaces: #161, #164
+react: react/CitedAnswer.tsx
+-->
+<style>
+  .c-cite { position: relative; font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); max-width: 640px; }
+  .c-cite__body p { margin: 0 0 var(--s-3); max-width: 65ch; }
+  .c-cite__nw { white-space: nowrap; }
+  .c-cite__mark { position: relative; display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin: 0 0 0 var(--s-1); padding: 0 var(--s-1); border: 0; border-radius: var(--corner-sm); background: var(--muted); color: var(--foreground-secondary); font: inherit; font-size: var(--type-sm); line-height: 1; vertical-align: 1px; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .c-cite__mark:hover, .c-cite__mark[aria-expanded="true"] { background: var(--foreground); color: var(--background); }
+  .c-cite__mark:focus-visible, .c-cite__act:focus-visible, .c-cite__src a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-cite__pop { position: absolute; z-index: 10; width: 320px; max-width: 80vw; padding: var(--s-3); border: 1px solid var(--border); border-radius: var(--corner); background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground); }
+  .c-cite__pop[hidden] { display: none; }
+  .c-cite__pop q { display: block; margin-top: var(--s-2); color: var(--foreground-secondary); }
+  .c-cite__src { margin: 0; padding: var(--s-3) 0 0; border-top: 1px solid var(--border); list-style: none; display: grid; gap: var(--s-2); font-size: var(--type-sm); line-height: var(--line-sm); counter-reset: src; }
+  .c-cite__src li { display: grid; grid-template-columns: 24px 1fr; counter-increment: src; }
+  .c-cite__src li::before { content: counter(src); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .c-cite__src a { color: var(--foreground); text-decoration: underline; text-decoration-color: var(--input); text-underline-offset: 3px; }
+  .c-cite__src span { color: var(--muted-foreground); }
+  .c-cite__src li[data-flash] { background: var(--muted); border-radius: var(--corner-sm); }
+  .c-cite__actions { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+  .c-cite__act { height: 28px; padding: 0 var(--s-2); border: 0; border-radius: var(--corner-sm); background: none; color: var(--foreground-secondary); font: inherit; font-size: var(--type-sm); cursor: pointer; }
+  .c-cite__status { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-cite__act:hover { background: var(--muted); color: var(--foreground); }
+</style>
+
+<article class="c-cite">
+  <div class="c-cite__body">
+    <p>Harbourline can be charged late fees on INV-2041. Your terms allow 1.5% a month on balances unpaid after 30 <span class="c-cite__nw">days<button class="c-cite__mark" type="button" data-src="0">1</button>,</span> and Harbourline signed those terms in <span class="c-cite__nw">March<button class="c-cite__mark" type="button" data-src="1">2</button>.</span></p>
+    <p>The invoice is 14 days overdue, so a fee is not due yet. It starts on 3 January if the balance is still <span class="c-cite__nw">open<button class="c-cite__mark" type="button" data-src="0">1</button>.</span></p>
+  </div>
+  <ol class="c-cite__src">
+    <li><span><a href="#src-1">Standard payment terms, v3</a> <span>terms.pdf, page 2</span></span></li>
+    <li><span><a href="#src-2">Harbourline Ferries master agreement</a> <span>Contracts, signed 12 Mar 2026</span></span></li>
+  </ol>
+  <div class="c-cite__actions">
+    <button class="c-cite__act" type="button" data-copy>Copy</button>
+    <button class="c-cite__act" type="button" data-regen>Regenerate</button>
+    <button class="c-cite__act" type="button" aria-pressed="false">Helpful</button>
+    <button class="c-cite__act" type="button" aria-pressed="false">Not helpful</button>
+  </div>
+  <p class="c-cite__status" role="status" aria-live="polite"></p>
+  <div class="c-cite__pop" role="tooltip" id="c-cite-pop" hidden></div>
+</article>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-cite:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    // Replace with the retrieval results: title, location and the passage that supports the claim.
+    const sources = [
+      { title: "Standard payment terms, v3", where: "terms.pdf, page 2", quote: "Balances unpaid 30 days after the due date accrue interest at 1.5% per month." },
+      { title: "Harbourline Ferries master agreement", where: "Signed 12 Mar 2026", quote: "The Customer accepts the Supplier's Standard Payment Terms as amended from time to time." },
+    ];
+    const pop = root.querySelector(".c-cite__pop");
+    const status = root.querySelector(".c-cite__status");
+    const items = root.querySelectorAll(".c-cite__src li");
+    let open = null;
+    const hide = () => { if (!open) return; open.setAttribute("aria-expanded", "false"); pop.hidden = true; open = null; };
+    // Each marker is always described by its source's location and passage, open or not.
+    sources.forEach((s, i) => {
+      const d = document.createElement("span");
+      d.id = `${pop.id}-d${i}`;
+      d.hidden = true;
+      d.textContent = `${s.where}. "${s.quote}"`;
+      root.append(d);
+    });
+    const show = (m) => {
+      if (open === m) return;
+      hide();
+      const s = sources[m.dataset.src];
+      pop.innerHTML = `<strong style="font-weight:var(--weight)"></strong><br><span style="color:var(--muted-foreground)"></span><q></q>`;
+      pop.querySelector("strong").textContent = s.title;
+      pop.querySelector("span").textContent = s.where;
+      pop.querySelector("q").textContent = s.quote;
+      const r = m.getBoundingClientRect(), base = root.getBoundingClientRect();
+      pop.style.left = `${Math.min(r.left - base.left, base.width - 320)}px`;
+      pop.style.top = `${r.bottom - base.top + 8}px`;
+      pop.hidden = false;
+      m.setAttribute("aria-expanded", "true");
+
+      open = m;
+    };
+    root.querySelectorAll(".c-cite__mark").forEach((m) => {
+      m.setAttribute("aria-label", `Source ${Number(m.dataset.src) + 1}: ${sources[m.dataset.src].title}`);
+      m.setAttribute("aria-expanded", "false");
+      m.setAttribute("aria-describedby", `${pop.id}-d${m.dataset.src}`);
+      m.addEventListener("mouseenter", () => show(m));
+      m.addEventListener("focus", () => show(m));
+      m.addEventListener("mouseleave", hide);
+      m.addEventListener("blur", hide);
+      m.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); hide(); } });
+      m.addEventListener("click", () => { const li = items[m.dataset.src]; li.setAttribute("data-flash", ""); setTimeout(() => li.removeAttribute("data-flash"), 1200); });
+    });
+    root.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+    root.querySelectorAll("[aria-pressed]").forEach((b) => b.addEventListener("click", () => {
+      root.querySelectorAll("[aria-pressed]").forEach((o) => o !== b && o.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+      status.textContent = b.getAttribute("aria-pressed") === "true" ? "Thanks, feedback recorded." : "";
+    }));
+    root.querySelector("[data-regen]").addEventListener("click", () => (status.textContent = "Regenerating the answer… (demo: nothing changes)"));
+    const copy = root.querySelector("[data-copy]");
+    copy.addEventListener("click", async () => {
+      try { const clone = root.querySelector(".c-cite__body").cloneNode(true); clone.querySelectorAll(".c-cite__mark").forEach((m) => m.remove()); await navigator.clipboard.writeText(clone.textContent.replace(/\s+/g, " ").trim()); copy.textContent = "Copied"; status.textContent = "Answer copied without the source numbers."; } catch { copy.textContent = "Copy blocked"; status.textContent = "Copy is blocked here."; }
+      setTimeout(() => (copy.textContent = "Copy"), 1500);
+    });
+  });
+})();
+</script>

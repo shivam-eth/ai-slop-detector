@@ -1,0 +1,63 @@
+<!--
+name: copy-field
+title: Copy field
+group: inputs
+aliases: copy to clipboard, api key field, install command, copy snippet
+use-for: A value people paste elsewhere: an install command, an API key, an invite link, a wallet address.
+content-needed: The real value. For secrets, the masked form and whether it can be shown again.
+never-use-for: Long code blocks (use the project's code block with its own copy action) or values nobody pastes.
+states: idle, copied (1.5s), failed (clipboard blocked: the value is selected for manual copy)
+a11y: The value is real text that can be selected. The button has a visible label, and the result is announced.
+replaces: #110
+react: react/CopyField.tsx
+-->
+<style>
+  .c-copy { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); max-width: 520px; }
+  .c-copy__label { font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); }
+  .c-copy__row { display: flex; align-items: center; gap: var(--s-2); height: var(--control); padding: 0 var(--s-1) 0 var(--s-3); border: 1px solid var(--input); border-radius: var(--corner); background: var(--card); }
+  .c-copy__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-code); font-size: var(--type-sm); }
+  .c-copy__btn { display: inline-flex; align-items: center; gap: var(--s-1); height: 28px; padding: 0 var(--s-2); border: 0; border-radius: var(--corner-sm); background: var(--muted); color: var(--foreground); font: inherit; font-size: var(--type-sm); cursor: pointer; transition: transform var(--dur-1) var(--ease-ui); }
+  .c-copy__btn:active { transform: scale(0.97); }
+  .c-copy__btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .c-copy__btn [data-l] { display: none; align-items: center; gap: var(--s-1); }
+  .c-copy__btn[data-state="idle"] [data-l="idle"], .c-copy__btn[data-state="copied"] [data-l="copied"], .c-copy__btn[data-state="failed"] [data-l="idle"] { display: inline-flex; }
+  .c-copy__hint { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+</style>
+
+<div class="c-copy">
+  <span class="c-copy__label" id="c-copy-l1">Install</span>
+  <div class="c-copy__row">
+    <code class="c-copy__value" aria-labelledby="c-copy-l1">npx skills add DefiTanjiro/ai-slop-detector</code>
+    <button class="c-copy__btn" type="button" data-state="idle">
+      <span data-l="idle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copy</span>
+      <span data-l="copied"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Copied</span>
+    </button>
+  </div>
+  <p class="c-copy__hint" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-copy:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const btn = root.querySelector(".c-copy__btn");
+    const value = root.querySelector(".c-copy__value");
+    const hint = root.querySelector(".c-copy__hint");
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(value.textContent.trim());
+        btn.dataset.state = "copied";
+        hint.textContent = "Copied to clipboard.";
+        setTimeout(() => { btn.dataset.state = "idle"; hint.textContent = ""; }, 1500);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(value);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        btn.dataset.state = "failed";
+        hint.textContent = "Copy is blocked here. The text is selected: press Ctrl+C or Cmd+C.";
+      }
+    });
+  });
+})();
+</script>

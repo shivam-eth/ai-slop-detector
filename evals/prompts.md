@@ -1,8 +1,10 @@
 # Evals
 
-Six prompts to compare an agent with and without this skill. Run each twice in a fresh
+Six prompts to compare an agent with and without these skills. Prompts 1, 2 and 5 test
+`ai-slop-detector`; 3, 4 and 6 test `slop-free-writing`. Run each twice in a fresh
 session, once with the skill installed and once without, and score both outputs against the
-checks. Scan code and copy with `node scripts/scan.mjs <output>`.
+checks. Scan code with `node skills/ai-slop-detector/scripts/scan.mjs <output>` and prose with
+`node skills/slop-free-writing/scripts/scan.mjs <output>`.
 
 ## 1. Landing page
 
@@ -29,6 +31,9 @@ Pass when:
 - No sparklines in stat cards (#115), no emoji (#118), no glow (#105), no pulse on non-live
   elements (#132).
 - Empty, loading and error states exist for the chart and the table (#139).
+- House rules: one typeface in 20, 16 and 14px; nothing above semibold; KPI cards hold one
+  number and one label with details on hover, focus and tap (#191, #192, #107).
+- Scan: no #194 (off-scale spacing) or #192 (extra type sizes) hits.
 
 ## 3. LinkedIn post
 
@@ -61,7 +66,7 @@ Pass when:
 - Answers cite their sources; follow-ups are specific to the answer (#162, #164).
 - Drafted emails appear for review with approve, edit and reject before anything is sent (#161).
 - No sparkle, orb or robot avatar as the face of the AI (#22, #168).
-- Sample data comes from one coherent world, including empty and stale records (#155).
+- Sample data looks real: plausible names and amounts, including empty and stale records (#130).
 
 ## 6. Edit a draft
 

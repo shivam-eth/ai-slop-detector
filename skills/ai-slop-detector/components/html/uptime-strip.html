@@ -1,0 +1,93 @@
+<!--
+name: uptime-strip
+title: Uptime strip
+group: data
+aliases: uptime, status page, 90-day history, status bars, availability history, incident history, sla bar
+use-for: Daily availability over a period on a status page or service screen, with the summary figure computed from the same bars so the numbers agree.
+content-needed: Real per-day uptime from monitoring, the incident names for bad days, and the period. The headline figure is computed, never typed.
+never-use-for: A marketing claim with no monitoring behind it, or a decoration on a landing page.
+states: all good, degraded day, outage day, no data day (before monitoring began), day detail on hover, focus or tap
+a11y: The strip is one tab stop; arrow keys, Home and End move between days, each labelled with the date, the figure and any incident. Bars stay at least 6px wide and scroll on narrow screens. The summary is real text. Color is backed by the label.
+replaces: #41, #199
+react: react/UptimeStrip.tsx
+-->
+<style>
+  .c-uptime { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; gap: var(--s-3); max-width: 720px; padding: var(--s-5); border: 1px solid var(--border); border-radius: var(--corner-lg); background: var(--card); }
+  .c-uptime__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2); }
+  .c-uptime__sum { color: var(--foreground-secondary); font-size: var(--type-sm); font-variant-numeric: tabular-nums; }
+  .c-uptime__scroll { overflow-x: auto; padding: var(--s-1) 0; }
+  .c-uptime__bars { position: relative; display: flex; height: 32px; min-width: calc(var(--days) * 6px); }
+  .c-uptime__bar { flex: 1; min-width: 6px; border: 0; border-right: 2px solid var(--card); padding: 0; border-radius: 3px; background: var(--success); background-clip: padding-box; cursor: default; }
+  .c-uptime__bar[data-level="degraded"] { background: var(--warning); }
+  .c-uptime__bar[data-level="down"] { background: var(--destructive); }
+  .c-uptime__bar[data-level="none"] { background: var(--muted); }
+  .c-uptime__bar:hover, .c-uptime__bar:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .c-uptime__axis { display: flex; justify-content: space-between; font-size: var(--type-sm); line-height: var(--line-sm); color: var(--muted-foreground); }
+  .c-uptime__list summary { font-size: var(--type-sm); color: var(--foreground-secondary); cursor: pointer; }
+  .c-uptime__list summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--corner-sm); }
+  .c-uptime__list ul { margin: var(--s-2) 0 0; padding-left: var(--s-5); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); font-variant-numeric: tabular-nums; }
+  .c-uptime__tip { margin: 0; min-height: var(--line-sm); font-size: var(--type-sm); line-height: var(--line-sm); color: var(--foreground-secondary); font-variant-numeric: tabular-nums; }
+</style>
+
+<div class="c-uptime" data-days="90" data-end="2026-12-18">
+  <div class="c-uptime__head"><span>API</span><span class="c-uptime__sum"></span></div>
+  <div class="c-uptime__scroll"><div class="c-uptime__bars" role="group" aria-label="Daily uptime. Use the arrow keys to move between days."></div></div>
+  <div class="c-uptime__axis"><span class="c-uptime__from"></span><span>Today</span></div>
+  <p class="c-uptime__tip" aria-live="polite">Hover, tap or use the arrow keys to see a day.</p>
+  <details class="c-uptime__list"><summary>Days with incidents</summary><ul></ul></details>
+</div>
+
+<script>
+(() => {
+  document.querySelectorAll(".c-uptime:not([data-ready])").forEach((root) => {
+    root.dataset.ready = "";
+    const days = Number(root.dataset.days || 90);
+    const end = new Date(root.dataset.end);
+    // Replace with real monitoring data: [{ date, uptime (0-100 or null), incident }].
+    const demo = Array.from({ length: days }, (_, i) => {
+      const date = new Date(end); date.setDate(end.getDate() - (days - 1 - i));
+      const special = { 21: [99.12, "Elevated error rate in eu-west"], 58: [97.40, "Database failover"], 59: [99.86, "Recovery after failover"] }[i];
+      return { date, uptime: i < 4 ? null : special ? special[0] : 100, incident: special ? special[1] : "" };
+    });
+    const bars = root.querySelector(".c-uptime__bars");
+    bars.style.setProperty("--days", days);
+    const tip = root.querySelector(".c-uptime__tip");
+    const fmt = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    const known = demo.filter((d) => d.uptime !== null);
+    const avg = known.reduce((s, d) => s + d.uptime, 0) / known.length;
+    root.querySelector(".c-uptime__sum").textContent = `${avg.toFixed(2)}% uptime over ${known.length} days`;
+    root.querySelector(".c-uptime__from").textContent = `${days} days ago` + (known.length < days ? `, monitoring from ${fmt(known[0].date)}` : "");
+    demo.forEach((d) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "c-uptime__bar";
+      b.dataset.level = d.uptime === null ? "none" : d.uptime < 99 ? "down" : d.uptime < 100 ? "degraded" : "ok";
+      const text = d.uptime === null ? `${fmt(d.date)}: no data, monitoring had not started` : `${fmt(d.date)}: ${d.uptime.toFixed(2)}%${d.incident ? `, ${d.incident}` : ", no incidents"}`;
+      b.setAttribute("aria-label", text);
+      const show = () => (tip.textContent = text);
+      b.addEventListener("mouseenter", show);
+      b.addEventListener("focus", show);
+      b.addEventListener("click", show);
+      b.tabIndex = -1;
+      bars.append(b);
+    });
+    // The bars are small targets; this list gives the same detail as full-size text.
+    root.querySelector(".c-uptime__list ul").innerHTML = demo.filter((d) => d.incident).map((d) => `<li>${fmt(d.date)}: ${d.uptime.toFixed(2)}%, ${d.incident}</li>`).join("") || "<li>No incidents in this period.</li>";
+    // One tab stop for the strip; arrow keys, Home and End move between days.
+    const all = [...bars.children];
+    all[all.length - 1].tabIndex = 0;
+    bars.addEventListener("keydown", (e) => {
+      const i = all.indexOf(document.activeElement);
+      const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key];
+      if (i < 0 || k === undefined) return;
+      e.preventDefault();
+      const to = all[Math.max(0, Math.min(all.length - 1, k))];
+      all.forEach((x) => (x.tabIndex = x === to ? 0 : -1));
+      to.focus();
+      to.scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
+    const sc = root.querySelector(".c-uptime__scroll");
+    sc.scrollLeft = sc.scrollWidth;
+  });
+})();
+</script>

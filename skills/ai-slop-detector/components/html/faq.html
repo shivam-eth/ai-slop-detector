@@ -1,0 +1,42 @@
+<!--
+name: faq
+title: FAQ
+group: page
+aliases: questions, frequently asked questions, accordion, help section
+use-for: The real questions buyers ask before they commit (what is free, what it costs, who holds the money, what happens to my data), answered in full, with a person to ask beside them.
+content-needed: Questions from sales calls, support tickets or the brief, with complete answers. A contact route that a person answers.
+never-use-for: Invented questions that restate features ("Is it easy to use?"), or answers that say "Contact us" without answering.
+states: all closed, one or more open, many questions (add a search field above eight), phone width (contact moves under the list)
+a11y: Native details and summary, so it works without script. The open state is announced by the browser. Answers are full text, not links only.
+replaces: #37
+react: react/Faq.tsx
+-->
+<style>
+  .c-faq { font-family: var(--font-body); font-size: var(--type-base); line-height: var(--line-base); font-weight: var(--weight); color: var(--foreground); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s-8) var(--s-12); max-width: 1040px; }
+  .c-faq__side { position: sticky; top: var(--s-6); align-self: start; display: grid; gap: var(--s-3); }
+  .c-faq__h { margin: 0; font-size: var(--type-lg); line-height: var(--line-lg); font-weight: var(--weight); }
+  .c-faq__side p { margin: 0; color: var(--foreground-secondary); }
+  .c-faq__side a { color: var(--foreground); text-underline-offset: 3px; }
+  .c-faq details { border-top: 1px solid var(--border); }
+  .c-faq details:last-child { border-bottom: 1px solid var(--border); }
+  .c-faq summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); padding: var(--s-4) 0; list-style: none; cursor: pointer; }
+  .c-faq summary::-webkit-details-marker { display: none; }
+  .c-faq summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: var(--s-1); border-right: 2px solid var(--muted-foreground); border-bottom: 2px solid var(--muted-foreground); transform: rotate(45deg); transition: transform var(--dur-2) var(--ease-ui); }
+  .c-faq details[open] summary::after { transform: rotate(-135deg); }
+  .c-faq summary:focus-visible, .c-faq__side a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--corner-sm); }
+  .c-faq details p { margin: 0 0 var(--s-4); max-width: 60ch; color: var(--foreground-secondary); }
+  @media (max-width: 760px) { .c-faq { grid-template-columns: 1fr; } .c-faq__side { position: static; order: 2; } }
+</style>
+
+<section class="c-faq" aria-labelledby="c-faq-h">
+  <div class="c-faq__side">
+    <h2 class="c-faq__h" id="c-faq-h">Questions before you switch</h2>
+    <p>Something not covered? Write to <a href="mailto:help@fennelstudio.com">help@fennelstudio.com</a>. A person replies within one working day.</p>
+  </div>
+  <div>
+    <details><summary>Who holds the money when a client pays?</summary><p>Payments go through Stripe into an account in your business's name. Fennel never holds your funds. Payouts reach your bank in two working days.</p></details>
+    <details><summary>What does a card payment cost?</summary><p>1.5% + €0.25 per payment on every plan, charged by the payment processor. Bank transfers to your own account are free.</p></details>
+    <details><summary>Can I bring my clients and open invoices?</summary><p>Yes. Import a CSV from any tool, or send us the export and we'll import it for you. Open invoices keep their numbers and due dates.</p></details>
+    <details><summary>What happens to my data if I leave?</summary><p>Export everything as CSV and PDF from settings at any time. We delete your account data 30 days after you close it, except records the law requires us to keep.</p></details>
+  </div>
+</section>
