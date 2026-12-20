@@ -17,9 +17,9 @@ own "when not to use me" notes.
 ## Install
 
 ```bash
-npx skills add DefiTanjiro/ai-slop-detector                             # choose one or both
-npx skills add DefiTanjiro/ai-slop-detector --skill ai-slop-detector    # UI only
-npx skills add DefiTanjiro/ai-slop-detector --skill slop-free-writing   # writing only
+npx skills add shivam-eth/ai-slop-detector                             # choose one or both
+npx skills add shivam-eth/ai-slop-detector --skill ai-slop-detector    # UI only
+npx skills add shivam-eth/ai-slop-detector --skill slop-free-writing   # writing only
 ```
 
 ## How the UI skill works

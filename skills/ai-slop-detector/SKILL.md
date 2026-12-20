@@ -16,7 +16,7 @@ description: >-
 license: MIT (references/tokens.md adapts CC BY 4.0 material)
 metadata:
   version: 4.0.0
-  author: DefiTanjiro
+  author: shivam-eth
 ---
 
 # AI Slop Detector

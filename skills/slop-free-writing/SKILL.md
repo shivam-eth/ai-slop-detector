@@ -14,7 +14,7 @@ description: >-
 license: MIT
 metadata:
   version: 4.0.0
-  author: DefiTanjiro
+  author: shivam-eth
 ---
 
 # Slop-free writing
