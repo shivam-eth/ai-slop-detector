@@ -15,7 +15,7 @@ description: >-
   slides and pages as prose, also use slop-free-writing if installed.
 license: MIT (references/tokens.md adapts CC BY 4.0 material)
 metadata:
-  version: 4.3.0
+  version: 4.4.0
   author: shivam-eth
 ---
 

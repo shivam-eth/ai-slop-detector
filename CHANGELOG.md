@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.4.0
+
+From @gwevans6's "How to deslop your UI" (ideas only, in our own words). Four of its six tips
+were already patterns (#9, #105, #132 glows and pulsing dots; #209 extra text; #5 borders and
+proximity; #106 color for meaning). New and sharper:
+
+- New: #221 sections that do not apply ("N/A" fields), #222 empty states that only say nothing
+  is there.
+- Sharper: #115/#140 now says when to fold figures into the page header instead of tiles; the
+  `kpi-strip` stays for screens whose job is the numbers.
+
 ## 4.3.0
 
 From a video of 17 interaction details (ideas only, in our own words; the clip names no author):

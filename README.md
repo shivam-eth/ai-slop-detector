@@ -148,7 +148,7 @@ skills/slop-free-writing/
   scripts/scan.mjs
 ```
 
-Pattern numbers (#1 to #220) are stable across versions, so earlier audits still resolve.
+Pattern numbers (#1 to #222) are stable across versions, so earlier audits still resolve.
 
 ## Credits
 
@@ -158,7 +158,7 @@ Damir Sokolovsky's [unslop](https://github.com/heydamir/unslop), Leon Lin's
 [soundshuman](https://github.com/aashaexo/soundshuman), Paul Bakaus's
 [impeccable](https://github.com/pbakaus/impeccable),
 Anthropic's frontend-design skill, Vercel's Web Interface Guidelines, Emil Kowalski, ibelick,
-Jakub Krehel, Raphael Salaja, @gkurttech's "How to unslop your UI" series, parts 1 to 3 (ideas only), Vishal Kaithoju's [Symbiote](https://github.com/vishalx0707/symbiote)
+Jakub Krehel, Raphael Salaja, @gkurttech's "How to unslop your UI" series, parts 1 to 3, and @gwevans6's "How to deslop your UI" (ideas only), Vishal Kaithoju's [Symbiote](https://github.com/vishalx0707/symbiote)
 (MIT, vendored for the opt-in theme switch), Hewar (@hewarsaber), Beautiful UI, beUI and EasyUI. Details and
 licences in [CREDITS.md](CREDITS.md).
 

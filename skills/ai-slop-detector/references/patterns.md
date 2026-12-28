@@ -112,7 +112,7 @@ for purple). The instead column describes a decision to make, not a replacement 
 | --- | --- | --- | --- |
 | 139 | Missing empty, error, loading, focus and disabled states | M | Every list, form and control designed in every state |
 | 157 | Layout jumps as data loads or streams in | M | Reserve space; skeletons shaped like the content |
-| 115, 140 | Stat cards stuffed with sparklines and icon circles; a KPI row on top of every page | M | Label, figure, change with its comparison; only the figures this view answers |
+| 115, 140 | Stat cards stuffed with sparklines and icon circles; a KPI row on top of every page | M | Label, figure, change with its comparison; only the figures this view answers. When the figures are context for a list rather than the point of the screen, set them inline in the header ("$48,200 MRR, 108% net retention") and give the room back to the list; keep a `kpi-strip` for screens whose job is the numbers |
 | 116, 117 | Equal cards each holding the same chart; rainbow bars in one series | M | One main chart and smaller items of a different kind; neutral bars with one accent |
 | 144 | A modal for a task that needs no interruption | L | Inline, popover, side sheet or page |
 | 150 | Browser defaults untouched: selection, caret, scrollbars, focus ring, underline offset | L | Theme each from the palette |
@@ -132,6 +132,8 @@ for purple). The instead column describes a decision to make, not a replacement 
 | 218 | Headings with a one-word last line, ragged two-line titles | L | `text-wrap: balance` on headings, `pretty` on body text |
 | 219 | Shapes centred by their box but optically off: a play triangle, an arrow in a circle, an icon beside text | L | Nudge until it looks centred; trust the eye over the numbers |
 | 220 | Step transitions that ignore direction: every step fades, or "Back" slides the same way as "Next" | L | Forward moves content left, back moves it right; steps share one axis |
+| 221 | Sections that do not apply, shown anyway: "Shipping: N/A", "Inventory: not applicable to digital products" | M | Show only what applies to this item right now; hide the rest |
+| 222 | An empty state that only says nothing is there: "No reports yet. Nothing to show here." | M | Say what the person will get and how: "Scheduled reports: revenue and failed payments emailed weekly as PDF or CSV", with the one action that starts it (`empty-state`) |
 | 207 | Mobile flows that ignore how real apps solve them: the primary action scrolled out of reach, a desktop form squeezed onto a phone | M | Look at how two or three well-made apps in the category handle the same flow (a checkout keeps its pay button pinned at the bottom), then follow the convention unless the brief gives a reason not to |
 
 ## 9. Interface copy
