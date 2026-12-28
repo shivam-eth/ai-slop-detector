@@ -13,7 +13,7 @@ description: >-
   ai-slop-detector if installed.
 license: MIT
 metadata:
-  version: 4.0.0
+  version: 4.3.0
   author: shivam-eth
 ---
 

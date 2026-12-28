@@ -22,7 +22,7 @@ for purple). The instead column describes a decision to make, not a replacement 
 | 12, 20, 49, 152 | Background decoration that means nothing: glowing blobs, faded grids and dots, floating 3D shapes, shader, mesh-gradient or grain washes | M | Fine when it carries the product's world (3D blocks for infrastructure, a network mesh for nodes) and stays one consistent family. Otherwise plain ground, a real product view, or one image from the world |
 | 11, 121 | Glass and blur as card or nav style | M | Opaque surfaces one tone step apart; blur only for overlays above scrolling content |
 | 105 | Colored glows, glowing text and colored shadows | M | Surface steps on dark; small neutral shadows on light |
-| 106 | The accent on everything, so nothing leads | M | Accent on the primary action, the selection and one key figure |
+| 106 | The accent on everything, so nothing leads; color by item instead of meaning: every row a different icon-tile color, colored sublabels, a rainbow of status pills | M | Neutral by default. Color marks only what needs attention (overdue, error, the selected item) and the primary action |
 | 104 | Many near-identical tints for text | L | Three text roles from one ramp |
 | 149 | Grey text on a colored surface | L | A darker shade of the surface color |
 | 151 | Light or dark picked by category ("dev tools are dark") | L | Pick from who uses it, where, under what light |
@@ -36,7 +36,7 @@ for purple). The instead column describes a decision to make, not a replacement 
 | 113 | Headline longer than two lines at any width | M | About five words; the rest goes in the subhead |
 | 145 | A system face (Arial Black, Impact, the platform sans) as the display voice | M | The product's one chosen typeface. When nothing can be loaded (offline, email), a system stack ordered on purpose is fine |
 | 107, 108 | Weight above semibold (bold, extrabold, black); negative tracking on small text | L | Medium (500) default, semibold (600) maximum; tighten only the display size |
-| 109 | Mixed number formats, proportional digits in tables | L | One format, tabular figures |
+| 109 | Dates, numbers and money written several ways on one screen: "Jan 4, 2027", "01/05/27", "2027-01-06", "Friday"; "$1,250.00", "980 USD", "$1.4k", "2310$"; proportional digits in tables | M | One format per kind across the product ("Jan 5, 2027", "$980.00"), tabular figures, units in the column header |
 | 111, 112 | "A · B · C" meta strings; an arrow on every link; "WORD — fragment" labels | L | Plain text; an arrow only where it signals leaving |
 
 ## 3. Layout and structure
@@ -61,7 +61,7 @@ for purple). The instead column describes a decision to make, not a replacement 
 
 | # | Pattern | Sev | Instead |
 | --- | --- | --- | --- |
-| 5, 15, 29 | Cards inside cards; a 1px border plus soft shadow on every card; an icon tile on top of every card | M | One container level; one depth treatment; icons only where they aid scanning |
+| 5, 15, 29 | Cards inside cards; a 1px border plus soft shadow on every card; an icon tile on top of every card | M | One container level; one depth treatment; icons only where they aid scanning. Group label and value pairs with spacing and a small heading, not a box or divider around each |
 | 141 | A colored stripe down one side of a rounded card | M | A full border, a tint, or a leading icon or label |
 | 142 | Hard offset block shadow outside a truly neobrutalist world | M | One depth system with offset and blur |
 | 14, 147 | The same large radius everywhere; corners that do not nest | L | Outer radius = inner radius + padding, or square, decided once |
@@ -98,6 +98,7 @@ for purple). The instead column describes a decision to make, not a replacement 
 | 18, 19, 45 | A fake dashboard or product UI in a browser frame, tilted in 3D | H | The real interface, or a coded preview of the one screen the headline promises, flat |
 | 130 | Mock data that looks fake ("$123,456", "John Doe", lorem ipsum) or best-case (names that fit, every field filled, smooth curves) | M | Real data, or plausible data that adds up, labelled as sample where a reader could take it as real; then break it with the worst case (review.md) |
 | 39, 40 | "Get started" and "Start building today" everywhere | M | Name what happens: "Create a workspace" |
+| 214 | Drawn stand-ins for photos: CSS or SVG sunsets, blobs and gradients where a listing, product or place should show its real picture | M | Real photos the user supplies; otherwise a neutral placeholder of the right ratio, marked as missing in the report |
 | 197 | Builder notes left on the delivered page: "[TBD]", "To confirm", "[Presenter name]", TODOs | M | Reshape the part so it works on the facts you have; list what is missing in the report to the user |
 | 43, 198 | Stock or generated photos of people (smiling at laptops, testimonials) that the user did not supply | M | Use the user's own photos when given. Otherwise show the product: an interactive demo, a real-looking artifact (a terminal, a dashboard, an invoice, a status page) with plausible data |
 | 199 | Numbers that disagree across the page: a hero uptime figure above the SLA in the footer, a customer count that changes between sections | H | One source per number, used everywhere; every figure traces to the SLA, the status page or the brief |
@@ -117,6 +118,21 @@ for purple). The instead column describes a decision to make, not a replacement 
 | 150 | Browser defaults untouched: selection, caret, scrollbars, focus ring, underline offset | L | Theme each from the palette |
 | 156 | "1 members", "0 result(s)" | L | Real plurals and a real empty state |
 | 158 | Truncation with no way to read the full value | L | Tooltip, expand or detail view |
+| 203 | A modal opened from inside a modal: a confirm on top of a form on top of a dialog | H | One layer. Turn the inner step into a step of the same dialog, an inline confirm, or undo; or make the task a page |
+| 204 | A badge or status pill on every row, so the one that matters ("Delayed") hides among "On time" and "Delivered" | M | Badge only the exceptions; say the normal case in plain secondary text ("Arrives Dec 23"). Tells: a pill on more than half the rows of a list |
+| 205 | A list row where only the name, a small link or the chevron is clickable | M | The whole row is the target, and the whole row highlights on hover and focus; a chevron only says the row opens. Buttons inside a row stay separate targets |
+| 206 | Several loaders at once: a spinner per card, a skeleton per row, a page bar on top | L | One skeleton for the region that is loading, shaped like the content it becomes, swapped in place when data lands |
+| 210 | Several primary buttons side by side ("Download", "Duplicate", "Send invoice" all filled) | M | One filled primary per view, named for the main action; the rest secondary or in a menu |
+| 211 | The same kind of setting drawn with different controls: a toggle, a select, a segmented On/Off and a checkbox in one list | M | One component per job, reused everywhere: every on/off is the same toggle |
+| 212 | Page width that changes between tabs or sections, so content jumps sideways when you switch | M | One content width and one set of side margins for every page of the app |
+| 213 | Edges a few pixels off: labels, inputs and buttons that do not share a left edge, a heading indented differently from its list | M | Every element on the column's grid lines; check alignment by drawing guides on a screenshot |
+| 215 | Long numbers in one run: "4929183746502817", an IBAN or phone number with no grouping | L | Group as people read them (card 4929 1837 4650 2817), both while typing and when shown |
+| 216 | Inputs that reject a format instead of cleaning it up: "Enter digits only", errors on spaces, dashes or a +country code | M | Accept any reasonable format, normalise it, show the cleaned value |
+| 217 | Scroll areas cut off with no hint there is more | L | Fade the last visible item at the edge, or let it peek |
+| 218 | Headings with a one-word last line, ragged two-line titles | L | `text-wrap: balance` on headings, `pretty` on body text |
+| 219 | Shapes centred by their box but optically off: a play triangle, an arrow in a circle, an icon beside text | L | Nudge until it looks centred; trust the eye over the numbers |
+| 220 | Step transitions that ignore direction: every step fades, or "Back" slides the same way as "Next" | L | Forward moves content left, back moves it right; steps share one axis |
+| 207 | Mobile flows that ignore how real apps solve them: the primary action scrolled out of reach, a desktop form squeezed onto a phone | M | Look at how two or three well-made apps in the category handle the same flow (a checkout keeps its pay button pinned at the bottom), then follow the convention unless the brief gives a reason not to |
 
 ## 9. Interface copy
 
@@ -124,6 +140,8 @@ for purple). The instead column describes a decision to make, not a replacement 
 | --- | --- | --- | --- |
 | 124 | Greeting headline: "Welcome back, Sam! 👋" | M | Name the page, the period or the account |
 | 129 | Performative section labels: "Field notes", "Quietly trusted by" | M | Plain names for what the section holds |
+| 208 | Marketing voice inside product UI: "Your files, finally free", "Room to breathe" for storage, "Sleep well tonight" for backups, "Elevate your payroll with cutting-edge precision", "Let's go!" on a button | M | The plain name of the thing and the verb for the action: "Files", "Storage", "Backups", "Upload files". Wit belongs on the landing page, not in the app |
+| 209 | Helper text that repeats the label or the obvious: a description under every field, "Clicking this button will start your export", a subtitle explaining the page title | M | Keep only text that changes a decision ("CSV for spreadsheets, PDF for printing"); delete the rest. Default to no helper text |
 | 125, 126, 127, 128 | Exclamation marks; "+12%" with no comparison; "Search anything..."; "Submit" and "Continue" | L | Plain statements; "+12% vs last month"; "Search"; the verb that happens |
 
 ## 10. AI interfaces

@@ -1,5 +1,42 @@
 # Changelog
 
+## 4.3.0
+
+From a video of 17 interaction details (ideas only, in our own words; the clip names no author):
+
+- New table in `references/components.md`: "Interaction details that make a product feel made",
+  each detail with what to do and where it already lives (a component, a token or a pattern).
+- New patterns: #215 long numbers in one run, #216 inputs that reject formats, #217 scroll areas
+  with no hint of more, #218 unbalanced headings, #219 shapes optically off-centre, #220 step
+  transitions that ignore direction.
+
+## 4.2.0
+
+From parts 2 and 3 of the "How to unslop your UI" series by @gkurttech (ideas only, in our own
+words). Fourteen of its twenty tips were already patterns; the rest are new or sharper:
+
+- New: #210 several primary buttons, #211 one setting drawn with different controls,
+  #212 page width that changes between tabs, #213 edges a few pixels off, #214 drawn stand-ins
+  for photos.
+- Sharper: #109 now covers dates and money written several ways; #106 color by item instead of
+  meaning; #5 label and value pairs boxed one by one; #205 the whole row highlights on hover.
+- Already covered: glows and gradients (#9, #105), emoji as icons (#118), fake live dots (#132),
+  eyebrow labels (#3), scrollbars (#150), "Submit" (#128), font sizes (#192), monospace as a
+  voice (#110), invented numbers (#41), sparkles (#22), AI words (#208, writing #72).
+
+## 4.1.0
+
+Seven product-UI patterns and two loop steps, from the "How to unslop your UI, part 1" series by
+@gkurttech (ideas only, in our own words):
+
+- New patterns: #203 modals inside modals, #204 a badge on every row, #205 only part of a row
+  clickable, #206 several loaders at once, #207 mobile flows that ignore real-app conventions,
+  #208 marketing voice inside product UI, #209 helper text that repeats the obvious.
+- Already covered and now in the core tells: #141 colored left-border stripes, #157 layout shift,
+  #124 greeting headlines.
+- Decide: for a product flow, look at how two or three well-made apps solve it first.
+- Finish: "critique it, then delete more" after removing one accessory.
+
 ## 4.0.0
 
 Refined and split. v3 had grown to 15 reference files, 5 modes and 190 patterns in one list,

@@ -306,6 +306,31 @@ From the same study. A card holds a picture, and the picture holds the product:
 - **Everything lines up:** panel edge with text edge, titles level across a row, one panel ratio
   per row, radii nested (inner = outer minus the gap).
 
+### Interaction details that make a product feel made
+
+Seventeen small behaviours, each invisible when present and felt when missing. Check a
+production build against the list; most cost a few lines.
+
+| Detail | What to do | Where it lives |
+| --- | --- | --- |
+| Button press | Scale to 0.96-0.98 while pressed, back on release | tokens.md (press) |
+| Status in the button | The button itself shows saving, saved, failed, at a fixed width | `stateful-button` |
+| Undo | Do reversible actions at once and offer Undo; no "Are you sure?" | `undo-toast` |
+| Patient errors | Validate when the person leaves the field, not while they type | `field` |
+| Magnetic snap | Dragged items snap to the nearest slot or guide when close | Build per case |
+| Start fast, end slow | Ease-out for things entering or responding; never linear | motion.md |
+| Forward and back | Moving forward slides content left, going back slides it right | #220 |
+| Find the cursor | On canvases and big screens, a quick shake briefly enlarges the cursor (the OS feature; do not fight it) | Leave system behaviour alone |
+| Magic corners | Controls at a screen edge or corner extend their hit area to the edge, so a fast throw lands | Edge-pinned toolbars, menus |
+| Blurry to sharp | Images reserve their box and fade from a tiny blurred preview to sharp; nothing jumps | #157 |
+| Optical alignment | Nudge shapes until they look centred: a play triangle sits right of the circle's centre | #219 |
+| Balanced headline | `text-wrap: balance` on headings, `pretty` on paragraphs; no one-word last line | #218 |
+| Soft shadows | Separate cards with a soft shadow or a surface step, not a hard dark border | #5 |
+| Fade at the edge | A scroll area that continues fades its last item, so people know there is more | #217 |
+| Group with spacing | Less space inside a group than between groups; label close to its own field | #5 |
+| Split long numbers | Card numbers in fours, phone numbers and IBANs in their usual groups, as typed and shown | #215 |
+| Accept any format | Inputs take any reasonable format (spaces, dashes, brackets, +country) and clean it up; never reject | #216 |
+
 ### Functional patterns worth reaching for
 
 These earn their place because they change what the user can do or understand. Most have a

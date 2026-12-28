@@ -15,7 +15,7 @@ description: >-
   slides and pages as prose, also use slop-free-writing if installed.
 license: MIT (references/tokens.md adapts CC BY 4.0 material)
 metadata:
-  version: 4.0.0
+  version: 4.3.0
   author: shivam-eth
 ---
 
@@ -87,6 +87,9 @@ and offer two or three refinements; change nothing unless asked. "Too loud", "cl
 - **Moment:** the one place at full volume: type, scale, color, layout, material or motion.
 - **Signature:** one small detail only this product would have.
 
+For a product flow (checkout, booking, onboarding, settings), first look at how two or three
+well-made apps in the category solve it, and keep the conventions people already know.
+
 Test it: would a similar prompt for a similar product land in the same place? Would the
 nearest competitor's name fit the headline? If yes, push further. Once a direction is
 approved, offer to save it as `DESIGN.md`.
@@ -131,6 +134,9 @@ sizes set through CSS variables need a look by eye. Fix in this order, each pass
   independent test was not available.
 - Remove one accessory: the least necessary decoration left, such as a divider, a badge, a
   hover effect or an icon that adds nothing.
+- Critique it, then delete more. Look at the finished screen as a stranger and cut what it
+  does not need for its one job: the welcome line, KPI tiles nobody asked for, filter chips
+  over four rows, a meta line on every row. Each cut makes what is left easier to read.
 
 ## House rules
 
@@ -204,6 +210,8 @@ The sample data is shared across components so the numbers agree; never ship it.
 - Glows, glass, blobs, grain and shader backgrounds as decoration (#11, #12, #105, #152)
 - Stat cards stuffed with sparklines or sentences; the same chart in four equal cards (#115, #116, #191)
 - Missing empty, error and loading states; best-case or fake mock data (#130, #139)
+- Product UI: colored left-border stripes, modals inside modals, a badge on every row, marketing voice in labels, helper text under every field (#141, #203, #204, #208, #209)
+- Inconsistency: dates and money written several ways, the same setting as different controls, several primary buttons, page widths and edges that shift (#109, #210-213)
 - AI surfaces with a bare "Thinking...", no sources, or edits with no diff (#159, #161, #162)
 
 ## Rules
